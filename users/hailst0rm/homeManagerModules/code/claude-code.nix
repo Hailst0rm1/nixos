@@ -170,15 +170,15 @@
   impeccable-marketplace-repo = pkgs.fetchFromGitHub {
     owner = "pbakaus";
     repo = "impeccable";
-    rev = "2fc5e1459efbbf06d92c7306517c286bf12490cf";
-    hash = "sha256-E8WX7pDygLZ7IOJ/4iargSxQP0UMR886xv4ghTBSVyM=";
+    rev = "89dd7ea1627fa5a68fc528212293fa9e46ee8972";
+    hash = "sha256-yMm1mF37wylkAVxwTASKbimgk1pCkMjIy8NCs3QTFDI=";
   };
   # track-branch: main
   context-mode-marketplace-repo = pkgs.fetchFromGitHub {
     owner = "mksglu";
     repo = "context-mode";
-    rev = "80bbddd7875883bc1c50bbd2fe306387122e4cee";
-    hash = "sha256-zz6gRslW9DuJMz8ibqZn7nsc75T2J/Mc3bNGOPc3uic=";
+    rev = "e0335dadb1e3c53f377e8f0881569a54f92100de";
+    hash = "sha256-8HMGUHC0z+ps91JO2MVDBjTTmSk+cwCYlyq4bY1nNZ8=";
   };
   # track-branch: main
   obsidian-skills-marketplace-repo = pkgs.fetchFromGitHub {
@@ -246,8 +246,8 @@
   token-optimizer-marketplace-repo = pkgs.fetchFromGitHub {
     owner = "alexgreensh";
     repo = "token-optimizer";
-    rev = "9a8c35e209fdd9c62804e04bccfa5831acfd429c";
-    hash = "sha256-zrUOtxx5Eqk37mvAYx91tnWZlZfXrXWuxGC2ERlaq+8=";
+    rev = "2e6fd49acebf2f1e6356791c3fe60b0240062238";
+    hash = "sha256-htH7n78q/Pyoor4xFs6C/1RBJy+wK+EFwPmfyKpYHU4=";
   };
 
   # Keyed by the `name` in each tree's .claude-plugin/marketplace.json, which is
