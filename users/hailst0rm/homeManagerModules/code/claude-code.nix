@@ -131,8 +131,8 @@
   mattpocock-skills-repo = pkgs.fetchFromGitHub {
     owner = "mattpocock";
     repo = "skills";
-    rev = "255351f0a1d3a3a1b6fcf87200c1110f5e8c5777";
-    hash = "sha256-zSTPPKKHqIUP6wuTnUIVAudiBkyABNVHiwRk3flawY8=";
+    rev = "fe3b143d813e0d9f0b22531e4e4c5f239745d643";
+    hash = "sha256-iN7Ynrt9tr+unpt0f1/hgc09jt/Ob0TnVFA+NRUkIKY=";
   };
 
   # humanlayer's show-me skill: explain the current topic in-chat with the
@@ -170,15 +170,15 @@
   impeccable-marketplace-repo = pkgs.fetchFromGitHub {
     owner = "pbakaus";
     repo = "impeccable";
-    rev = "89dd7ea1627fa5a68fc528212293fa9e46ee8972";
-    hash = "sha256-yMm1mF37wylkAVxwTASKbimgk1pCkMjIy8NCs3QTFDI=";
+    rev = "d0a9235405a0e7878f6dc674679806d580fd5d8e";
+    hash = "sha256-3Mk7z3OK1w3pnsjrjyArI82W3L6G2q7TWHI1ZLPLO/o=";
   };
   # track-branch: main
   context-mode-marketplace-repo = pkgs.fetchFromGitHub {
     owner = "mksglu";
     repo = "context-mode";
-    rev = "521531e8b305116d056f0a928daefa955a5fc421";
-    hash = "sha256-zu5c3Ggw4984kQKOyokT1uHTBa+jgdYzzyiWsZqtlBg=";
+    rev = "09fb152ecd1ebb345799c40d6a90dc059fcfb0fa";
+    hash = "sha256-KOLx9FZmcqBUmUpiOsYVtdH4L6M4IcP76ibiLaBuAE0=";
   };
   # track-branch: main
   obsidian-skills-marketplace-repo = pkgs.fetchFromGitHub {
@@ -239,8 +239,8 @@
   claude-mem-marketplace-repo = pkgs.fetchFromGitHub {
     owner = "thedotmack";
     repo = "claude-mem";
-    rev = "a9db4e011bed14673170531e3ab6da488016e58e";
-    hash = "sha256-S08dkW2x0OPfzF/9okNJe1wdCO1XHPf9klOlN3sUjMI=";
+    rev = "170de9d6b1d6df27d0cd6affccb950ef4c100dbb";
+    hash = "sha256-3tiUsTkdXVf7TlaTb9NDAxObETLD6BUCZ3gYMOQKlL8=";
   };
   # track-branch: main
   token-optimizer-marketplace-repo = pkgs.fetchFromGitHub {
