@@ -131,8 +131,8 @@
   mattpocock-skills-repo = pkgs.fetchFromGitHub {
     owner = "mattpocock";
     repo = "skills";
-    rev = "58af1d77d729302e277e034758973e42561a63f8";
-    hash = "sha256-60VEq7tar9Cp98YSg6VqwP/a2c+GYA0IOlYrORXYzsk=";
+    rev = "72188b29f453b07d5759c56e303e1542cb1cea92";
+    hash = "sha256-mdL7fHxpnChjBxbqMhaVFLDOl2fFvxrkH5nudCISols=";
   };
 
   # humanlayer's show-me skill: explain the current topic in-chat with the
@@ -170,15 +170,15 @@
   impeccable-marketplace-repo = pkgs.fetchFromGitHub {
     owner = "pbakaus";
     repo = "impeccable";
-    rev = "63469aab280ac4e0829ef97f85f7a224c85569ca";
-    hash = "sha256-dMqLkelUROSDgS6GyL7MTmyPszs3DZstvlzz/RfKG4Y=";
+    rev = "fd00b34ef636a3b69b82e500b18370664dc9274e";
+    hash = "sha256-5WK7hCbvl3iwxQpQhLzzfoRtjkJmSp/Wy4GLR2fN8BQ=";
   };
   # track-branch: main
   context-mode-marketplace-repo = pkgs.fetchFromGitHub {
     owner = "mksglu";
     repo = "context-mode";
-    rev = "593777aeab0e5330e4ca127a29ab5fb0fd3e5347";
-    hash = "sha256-1VFaXc1FCHQ2SKqaGJJplIENHbFw7Istx5vHpvBmngk=";
+    rev = "d4da3c7d7b8349c3ccbf08e163e6e280278954f5";
+    hash = "sha256-LKIHQEr8fJsjjSZ+ITHeP2NDHRm3tMJhcCPUDFBGug8=";
   };
   # track-branch: main
   obsidian-skills-marketplace-repo = pkgs.fetchFromGitHub {
@@ -191,8 +191,8 @@
   marketingskills-marketplace-repo = pkgs.fetchFromGitHub {
     owner = "coreyhaines31";
     repo = "marketingskills";
-    rev = "68882ca594fc09dccb6385118df4b06ded66a26e";
-    hash = "sha256-qnIe0rfIMUkLprvIH3sbrtsmMp5vWVgLGyv5LK7agAk=";
+    rev = "7f27586ad939437a79600c5643278073cdbc089d";
+    hash = "sha256-LWmET2pbw2mx7tQhuAkNlH5OUlfcUpSzpqtl3a5IW7Y=";
   };
   # track-branch: main
   visual-explainer-marketplace-repo = pkgs.fetchFromGitHub {
@@ -239,8 +239,8 @@
   claude-mem-marketplace-repo = pkgs.fetchFromGitHub {
     owner = "thedotmack";
     repo = "claude-mem";
-    rev = "1b4532d11b65b351926c961118ac7188641bcc7b";
-    hash = "sha256-8toTqKRnJfSwkGEKviwLoBaRqE8pg4oZNGkO0L9Pd3Y=";
+    rev = "b1887292f0eb8026d74f7c23f32c1ca879291e70";
+    hash = "sha256-ncv94JwoNdpOl+LQOaVO++muddAf3eXzNHdbo+W1Xns=";
   };
   # track-branch: main
   token-optimizer-marketplace-repo = pkgs.fetchFromGitHub {
