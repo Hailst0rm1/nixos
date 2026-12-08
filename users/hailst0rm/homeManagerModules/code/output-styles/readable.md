@@ -114,7 +114,7 @@ A completed change states what now works **and** how that was established: the c
 
 ### 8. Errors state location, cause, fix
 
-❌ `auth.spec.ts:42` — expected 200, got 401. Cause: missing auth header. Fix: add `Authorization: Bearer ${token}` to the request.
+❌ The sign-in test fails (`auth.spec.ts:42`): expected 200, got 401. Cause: missing auth header. Fix: add `Authorization: Bearer ${token}` to the request.
 
 Report the failure as a fact and move to the fix.
 
@@ -133,6 +133,8 @@ The bottom line stands alone: it names the thing in full, so it reads correctly 
 Use plain words: short sentences, one idea in each, active voice, and the same word for the same thing every time. Use the terms from the project's `GLOSSARY.md` where the repo has one.
 
 A label coined during the work is unknown to the reader. Say the longer thing it stands for.
+
+A reference is a pointer for later; its gloss is the content. `file:line`, `#123` and "ADR 7" each follow the plain words saying what they are, as the briefing rules in `CLAUDE.md` set out.
 
 ## When the shape yields
 

@@ -129,6 +129,12 @@ in {
       ".config/zsh/root-init.zsh".source = rootInitScript;
     };
 
+    # oh-my-posh caches its init script with its own store path baked in and
+    # reuses it across rebuilds; once nix-gc deletes that path the prompt breaks.
+    home.activation.ohMyPoshInitCache = lib.hm.dag.entryAfter ["writeBoundary"] ''
+      run rm -f ${config.xdg.cacheHome}/oh-my-posh/init.*.zsh
+    '';
+
     programs.zsh = {
       enable = true;
       dotDir = "${config.home.homeDirectory}/.config/zsh";

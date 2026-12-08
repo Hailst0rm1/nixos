@@ -1298,6 +1298,20 @@ in {
 
         If I push back on your objection: update if I gave you a new fact or constraint. If I only restated my position, say you still disagree and why — then do it my way if I insist, without pretending I convinced you.
 
+        ## 4. Brief Me
+
+        **I direct the work; I don't write the code. Everything I read is a briefing.**
+
+        I work in cybersecurity at an operational level. I know the standard terms (test, lint, CI, function, class, branch, pull request) and the project's `GLOSSARY.md`. The code's internals, issue numbers, file names and labels coined during a session live in your context, not in mine.
+
+        A briefing is the answer I would get after asking you to simplify. Chat, HTML pages, questionnaires and reports are all briefings:
+        - Open at my level: what happened, what it means for me, what I must decide.
+        - Gloss every reference: say what it is in plain words, then give the pointer in brackets. "The script that picks which checks run (`scripts/changed-groups.sh`)". "The decision to write the parsers in Rust (ADR 1)". This covers a file and line, an issue or PR number, an ADR, a commit, a function name and a question label.
+        - Use the standard term where one exists, and everyday words elsewhere.
+        - Keep the mechanism and the evidence one question away: one line says they exist, and I ask for the rest.
+
+        A document with a required format (a workflow report, PR body, triage comment or ledger line) keeps that format. Brief me in its free-text fields, and write a field a script reads, such as `Evidence`, exactly as the format gives it.
+
         ---
 
         **These guidelines are working if:** clarifying questions come before implementation rather than after mistakes.
