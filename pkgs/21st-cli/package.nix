@@ -59,7 +59,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     skillSources = {
       "21st-cli-use" = fetchurl {
         url = "https://21st.dev/skills/21st-cli-use.md";
-        hash = "sha256-iP8FSrtDNKUJVGLdILXE7CFMm5nzJW6uYNrbOE0Ta8o=";
+        hash = "sha256-3J8A0LEi5gAg1jv6kRN2tOapRvMvSMi2LW8PtJhRbPg=";
       };
       # 21st-cli-use delegates the generate/iterate flow to this skill.
       "21st-ai" = fetchurl {
