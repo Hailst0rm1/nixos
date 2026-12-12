@@ -131,8 +131,8 @@
   mattpocock-skills-repo = pkgs.fetchFromGitHub {
     owner = "mattpocock";
     repo = "skills";
-    rev = "de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e";
-    hash = "sha256-40bcWR+l4kz/PwksVFfNvsf/Il3ByhYYqUK0TOUtrAE=";
+    rev = "26fa27ad68141638ee4bc87a99b37dbca79a13da";
+    hash = "sha256-RPcdUwGU7SzAYaHYAIeFCTlageKF7TOx17rVgL659bE=";
   };
 
   # humanlayer's show-me skill: explain the current topic in-chat with the
@@ -170,15 +170,15 @@
   impeccable-marketplace-repo = pkgs.fetchFromGitHub {
     owner = "pbakaus";
     repo = "impeccable";
-    rev = "bc91dceb9443dfa14e8c2f4b1e50cfeb30a8d382";
-    hash = "sha256-ZjJ7OFr/nFoy3tokRJpalBKn+4KvRCJAnuzQXLCTU2g=";
+    rev = "b1f13fb119aae2a19c84545bc2f57d71c6cd2a20";
+    hash = "sha256-D8AgVHxanl1SD9E6hTXk/aX4gFRB/H5ul5LZRm/C6XM=";
   };
   # track-branch: main
   context-mode-marketplace-repo = pkgs.fetchFromGitHub {
     owner = "mksglu";
     repo = "context-mode";
-    rev = "46924fac6703d6169e9268184703e59f4b52550b";
-    hash = "sha256-I0VfbJsteCEgcI/BYww8tcerdxVnuAIvQicSRHrja5o=";
+    rev = "714a05e5e48a8fc6c13c787ecfe908f9f4a0bbd8";
+    hash = "sha256-wSSHZzZDvA4NUEDpnL1fOFUl1qNrpwKqMOd6x2K+y8k=";
   };
   # track-branch: main
   obsidian-skills-marketplace-repo = pkgs.fetchFromGitHub {
@@ -191,8 +191,8 @@
   marketingskills-marketplace-repo = pkgs.fetchFromGitHub {
     owner = "coreyhaines31";
     repo = "marketingskills";
-    rev = "0e8a5183e8c9837db26a5645cdb536912c548ceb";
-    hash = "sha256-erLoDFeyOWF7oXc309A5OQ1CCBL4wrEFXWvBYNs+W1Y=";
+    rev = "64d38bd2457a813a7c8db1f2f7d0a0cd87bdecb1";
+    hash = "sha256-afnNsz5y/MzC7OMWNvSKy9MGtwoHWn06X+UCgUPoaE8=";
   };
   # track-branch: main
   visual-explainer-marketplace-repo = pkgs.fetchFromGitHub {
@@ -205,8 +205,8 @@
   ponytail-marketplace-repo = pkgs.fetchFromGitHub {
     owner = "DietrichGebert";
     repo = "ponytail";
-    rev = "14f133a35df6c6e629faaec19135c0aa79d05665";
-    hash = "sha256-d1sCTXWlJdKwUk5BwWA9oWDKb+MFMjPcEmYw3LActIA=";
+    rev = "4b36f09c2754e7663f93afe1ee8b79b684e59356";
+    hash = "sha256-kNRJM+H0I8UQxFu32lFKUZIgwU7jwZzi5vlVH7XzuAg=";
   };
   # Codex reads .agents/plugins/marketplace.json, which sends it to upstream
   # `main` for the plugin itself, past the pin. Point that entry back at this
@@ -239,8 +239,8 @@
   claude-mem-marketplace-repo = pkgs.fetchFromGitHub {
     owner = "thedotmack";
     repo = "claude-mem";
-    rev = "d29bfbbadd2b78a901b95b6b0ff1fe184c3b8a85";
-    hash = "sha256-qfyCcRgp+9EF3s6HEaQlmJk/Q2/Sj/Tdl9Zl8UvcSTU=";
+    rev = "bf7a07ddbd38d2de7eb9844bb12d33e60540ee21";
+    hash = "sha256-Q2N+koHsM6RlgmT2vDwiJQSDXlbJryqgWMh80zE6h8E=";
   };
   # track-branch: main
   token-optimizer-marketplace-repo = pkgs.fetchFromGitHub {
