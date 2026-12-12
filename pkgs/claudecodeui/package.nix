@@ -13,16 +13,16 @@
 }:
 buildNpmPackage rec {
   pname = "cloudcli-ai-cloudcli";
-  version = "1.37.9";
+  version = "1.37.13";
 
   src = fetchFromGitHub {
     owner = "siteboon";
     repo = "claudecodeui";
     rev = "v${version}";
-    hash = "sha256-CeILxva+mafNNldF2MxRAul+7mX5vjVstr8cFV9Lgww=";
+    hash = "sha256-DyFD0OT5GNr99P1poY/dKup1lUzgGAH0cShRro1R+mc=";
   };
 
-  npmDepsHash = "sha256-8r/cwzSPinLAruv7qD+WlUt5OTBsMPrY5vsTQE815ZA=";
+  npmDepsHash = "sha256-kdzgFFajtZRDWxg/putAap1TELVcmwjHUywr3r//0Q4=";
 
   nativeBuildInputs = [
     python3

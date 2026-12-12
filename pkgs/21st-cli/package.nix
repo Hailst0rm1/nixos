@@ -7,14 +7,14 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "21st-cli";
-  version = "1.18.0";
+  version = "1.18.1";
 
   # Published only as a bundled npm tarball — package.json has `repository:
   # null` and no GitHub mirror exists, so there is nothing to fetchFromGitHub.
   # The npm URL carries the version, so this pin is honest.
   src = fetchurl {
     url = "https://registry.npmjs.org/@21st-dev/cli/-/cli-${finalAttrs.version}.tgz";
-    hash = "sha256-fhTpLA1k1ybYoPPsjpQ1qn/ASPm1vlQ4sqXQifaVYZ0=";
+    hash = "sha256-Sp3+B4WtONpOwppROLrmzDmIhUePOKtSplV+T1j5PpM=";
   };
 
   # `21st install-skill` fetches these three markdown files from 21st.dev at
@@ -59,7 +59,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     skillSources = {
       "21st-cli-use" = fetchurl {
         url = "https://21st.dev/skills/21st-cli-use.md";
-        hash = "sha256-iP8FSrtDNKUJVGLdILXE7CFMm5nzJW6uYNrbOE0Ta8o=";
+        hash = "sha256-3J8A0LEi5gAg1jv6kRN2tOapRvMvSMi2LW8PtJhRbPg=";
       };
       # 21st-cli-use delegates the generate/iterate flow to this skill.
       "21st-ai" = fetchurl {
