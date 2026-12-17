@@ -9,7 +9,6 @@ final: prev: {
         ../patches/serpantinum/0001-clickbutton-gradient.patch
         ../patches/serpantinum/0005-hyprsplit-workspaces.patch
         ../patches/serpantinum/0006-disable-wallpaper-engine.patch
-        ../patches/serpantinum/0008-kb-extended-layout.patch
         ../patches/serpantinum/0009-timedate-center-white.patch
         ../patches/serpantinum/0011-weather-temp-no-decimal.patch
         ../patches/serpantinum/0016-nixos-logo-button.patch
@@ -17,29 +16,29 @@ final: prev: {
         ../patches/serpantinum/0018-pill-hover-scale.patch
         ../patches/serpantinum/0019-timedate-weather-hover-scale.patch
         ../patches/serpantinum/0020-center-group-hover.patch
-        ../patches/serpantinum/0022-timer-alarm-panel.patch
         ../patches/serpantinum/0023-sysmon-panel-register.patch
         ../patches/serpantinum/0024-clipboard-localsend.patch
-        ../patches/serpantinum/0025-timer-tab-navigation.patch
         ../patches/serpantinum/0026-workspace-dot-size.patch
-        ../patches/serpantinum/0027-workspace-active-pill-height.patch
-        ../patches/serpantinum/0027-escape-item-level-handlers.patch
         ../patches/serpantinum/0030-timer-alert-modal.patch
         ../patches/serpantinum/0031-click-popup-to-dismiss.patch
         ../patches/serpantinum/0032-wifi-widget-ethernet.patch
         ../patches/serpantinum/0033-network-popup-ethernet.patch
         ../patches/serpantinum/0035-timer-finish-sound.patch
-        ../patches/serpantinum/0036-alarm-minute-no-carry.patch
         ../patches/serpantinum/0037-calendar-week-numbers.patch
         # Restores the pre-2.2.9 bar sysmon renderer: pill with a Canvas fill
         # that rises and the % / ° value always visible. Upstream's module→face
         # refactor replaced it with circular shader gauges (SysMonCircle) that
         # only show the number for temperature. Swaps SysMonCircle back to the
-        # old SysMonPill inside the new face wrapper. The postPatch RAM-glyph
+        # old SysMonPill inside the new face wrapper (the Christmas style loses
+        # its bauble decoration). The postPatch RAM-glyph
         # substitution below still targets the icon line this patch preserves.
         ../patches/serpantinum/0040-sysmon-pill-renderer.patch
         # Stops a keybind from starting a second bar when the pid file is gone.
         ../patches/serpantinum/0041-ensure-daemon-systemd.patch
+        # Adds an alarm (ring at a time of day) to upstream's shared timer and
+        # its Timer tab, and registers that tab as a window of its own, so the
+        # timer opens on a key while the quick-actions sidebar stays off.
+        ../patches/serpantinum/0042-timer-panel-alarm.patch
       ];
 
     # Every --replace-fail target below occurs exactly once in its file.
@@ -62,6 +61,10 @@ final: prev: {
           src/quickshell/clipboard/localsend.py
         install -Dm644 ${../patches/serpantinum/files/timer/TimerAlert.qml} \
           src/quickshell/timer/TimerAlert.qml
+        install -Dm644 ${../patches/serpantinum/files/timer/TimerPanel.qml} \
+          src/quickshell/timer/TimerPanel.qml
+        install -Dm644 ${../patches/serpantinum/files/timer/FocusAlarmPanel.qml} \
+          src/quickshell/reusables/display/focustimer/FocusAlarmPanel.qml
 
         # Apps launched from the shell inherited serpantinum.service's cgroup,
         # so every rebuild that restarts the unit SIGKILLed them along with it
@@ -73,22 +76,11 @@ final: prev: {
         # DesktopEntry.execute() only moves the leader PID into a scope, so
         # anything the app forks first stays behind. app2unit creates the
         # app.slice scope *before* exec, so every descendant inherits it.
-        # Both call sites name the parameter desktopId, so one replacement fits.
-        for f in src/quickshell/launcher/Launcher.qml src/quickshell/dock/DockWindowApps.qml
-        do
-          substituteInPlace "$f" \
-            --replace-fail 'entry.execute();' \
-                           'Quickshell.execDetached(["app2unit", "--", desktopId.endsWith(".desktop") ? desktopId : desktopId + ".desktop"]);'
-        done
-        substituteInPlace src/quickshell/quickactions/actions/Dock.qml \
-          --replace-fail 'Quickshell.execDetached(["bash", "-c", loggedCmd]);' \
-                         'Quickshell.execDetached(["app2unit", "--", "bash", "-c", loggedCmd]);'
-
-        # Caps Lock OSD: every toggle threw a popup. The state itself still
-        # tracks (lastCapsLock feeds nothing else today, but leaving the
-        # assignment keeps numlock's branch symmetric).
-        substituteInPlace src/quickshell/singletons/widgetcontrols/OsdController.qml \
-          --replace-fail 'controller.show("capslock", stateNum === 1 ? "on" : "off");' ""
+        # Launcher, dock and bar dock all start apps through AppMatcher.launch,
+        # so prefixing its argv covers every call site.
+        substituteInPlace src/quickshell/singletons/system/AppMatcher.qml \
+          --replace-fail 'command: entry.command,' \
+                         'command: ["app2unit", "--"].concat(entry.command),'
 
         # Media play/pause hover: green is off-palette for this theme. The one
         # exception to the exactly-once rule: the string is the play button in
@@ -99,9 +91,12 @@ final: prev: {
 
         # Notification card: surface1 is a light grey that glares against the
         # rest of the palette; mantle sits a step below base.
+        # The Christmas and material variants keep upstream's tints.
         substituteInPlace src/quickshell/notifications/Notification.qml \
-          --replace-fail 'typeRoot.readState === false ? Qt.lighter(ThemeBackend.surface1, 1.05) : ThemeBackend.surface1' \
-                         'typeRoot.readState === false ? Qt.lighter(ThemeBackend.mantle, 1.35) : ThemeBackend.mantle'
+          --replace-fail 'ThemeBackend.mauve.b, 0.07)) : ThemeBackend.surface1)' \
+                         'ThemeBackend.mauve.b, 0.07)) : ThemeBackend.mantle)' \
+          --replace-fail 'Qt.lighter(typeRoot.cardSurface, 1.05)' \
+                         'Qt.lighter(typeRoot.cardSurface, 1.35)'
 
         # Volume slider: upstream lightens sapphire by 1.5, which reads as blue
         # only because sapphire is a mid-tone. Our palette collapses the accent
@@ -113,8 +108,8 @@ final: prev: {
 
         # Lock screen: 0.72 of blurMax left the screen grab legible at rest.
         substituteInPlace src/quickshell/lock/LockBackdrop.qml \
-          --replace-fail 'blur: screenRoot.inputActive ? 1.0 : 0.72' \
-                         'blur: screenRoot.inputActive ? 1.0 : 0.9'
+          --replace-fail '(screenRoot.inputActive ? 1.0 : 0.72)' \
+                         '(screenRoot.inputActive ? 1.0 : 0.9)'
 
         # Lock screen: the grim freeze shot only reached the blurred layer while
         # a password was being typed, so at rest the lock sat on the sharp
@@ -122,8 +117,8 @@ final: prev: {
         # blurred layer too makes the whole lock a blurred screen grab, the way
         # hyprlock's `path = screenshot; blur_passes = 2` did.
         substituteInPlace src/quickshell/lock/LockBackdrop.qml \
-          --replace-fail 'opacity: (screenRoot.inputActive && status === Image.Ready && source.toString() !== "") ? 1.0 : 0.0' \
-                         'opacity: (status === Image.Ready && source.toString() !== "") ? 1.0 : 0.0'
+          --replace-fail 'opacity: (screenRoot.inputActive && backdrop.showFrozenDesktop && status === Image.Ready && source.toString() !== "") ? 1.0 : 0.0' \
+                         'opacity: (backdrop.showFrozenDesktop && status === Image.Ready && source.toString() !== "") ? 1.0 : 0.0'
 
         # Screenshot: move the existing box while holding mainMod (Alt) instead
         # of Shift; a plain drag still draws a new one.
@@ -137,24 +132,38 @@ final: prev: {
         # $mainMod in homeManagerModules/hyprland/hyprland.nix. Closing unbinds
         # first so a double close can't stack two binds; should the overlay die
         # while open, `hyprctl reload` brings the bind back.
+        # `root.isActive = true;` also opens the standalone colour picker, so
+        # key the unbind off the line just before the screenshot's own one.
         substituteInPlace src/quickshell/screenshot/ScreenshotOverlay.qml \
-          --replace-fail 'root.isActive = true;' \
-                         'root.isActive = true; Quickshell.execDetached(["hyprctl", "keyword", "unbind", "ALT,mouse:272"]);' \
+          --replace-fail 'root.preEndY = root.imgEndY;' \
+                         'root.preEndY = root.imgEndY; Quickshell.execDetached(["hyprctl", "keyword", "unbind", "ALT,mouse:272"]);' \
           --replace-fail 'root.isActive = false;' \
                          'root.isActive = false; Quickshell.execDetached(["hyprctl", "--batch", "keyword unbind ALT,mouse:272 ; keyword bindm ALT,mouse:272,movewindow"]);'
 
-        # Weather temperature: plain white, not peach.
+        # Weather temperature: upstream now fades white into blue (our accent);
+        # ending the fade on text keeps it plain white.
         substituteInPlace src/quickshell/bar/faces/weather/WeatherFace.qml \
-          --replace-fail 'color: root.isCompact ? Qt.lighter(ThemeBackend.peach, 1.1) : ThemeBackend.peach' \
-                         'color: ThemeBackend.text'
+          --replace-fail 'toColor: root.isChristmas ? Qt.lighter(ThemeBackend.blue, 1.12) : ThemeBackend.blue' \
+                         'toColor: ThemeBackend.text'
 
         # Keyboard pill: 100px truncates layout names like "Colemak-SE".
         substituteInPlace src/quickshell/bar/faces/kb/KbFace.qml \
           --replace-fail 'maxWidth: s(root.isCompact ? 96 : 100)' \
                          'maxWidth: s(root.isCompact ? 156 : 160)'
+        # Keyboard pill: show the full keymap name, not its first two letters.
+        substituteInPlace src/quickshell/bar/faces/kb/KbFace.qml \
+          --replace-fail 'readonly property string kbLayout: KeyboardLayout.layout' \
+                         'readonly property string kbLayout: KeyboardLayout.fullLayout || KeyboardLayout.layout'
+
+        # Workspace pills: shorter active pill, thinner highlight.
+        substituteInPlace src/quickshell/bar/faces/workspaces/PillsFace.qml \
+          --replace-fail 'readonly property real activeLen: widget ? widget.s(widget.isCompact ? 34 : 36) : 36' \
+                         'readonly property real activeLen: widget ? widget.s(widget.isCompact ? 28 : 30) : 30' \
+          --replace-fail 'crossThickness: pillsFaceRoot.inactiveLen' \
+                         'crossThickness: pillsFaceRoot.widget ? pillsFaceRoot.widget.s(12) : 12'
 
         # Breathing room between top bar blocks.
-        substituteInPlace src/quickshell/bar/TopBar.qml \
+        substituteInPlace src/quickshell/bar/BarLayout.qml \
           --replace-fail 'property real gap: barWindow ? barWindow.s(2) : 2' \
                          'property real gap: barWindow ? barWindow.s(10) : 10'
 
@@ -175,12 +184,12 @@ final: prev: {
           --replace-fail 'if (statType === "ram") return String.fromCodePoint(0xF035C);' \
                          'if (statType === "ram") return String.fromCodePoint(0xEFC5);'
         for f in \
-          src/quickshell/widgets/faces/usage/RamFace.qml \
-          src/quickshell/widgets/faces/usage/RamFaceCircle.qml
+          src/quickshell/widgets/faces/usage/UsageFaceBase.qml \
+          src/quickshell/widgets/faces/usage/UsageFaceCircleBase.qml
         do
           substituteInPlace "$f" \
-            --replace-fail 'icon: String.fromCodePoint(0xF035C)' \
-                           'icon: String.fromCodePoint(0xEFC5)'
+            --replace-fail 'if (root.metric === "ram") return String.fromCodePoint(0xF035C);' \
+                           'if (root.metric === "ram") return String.fromCodePoint(0xEFC5);'
         done
         substituteInPlace src/quickshell/quickactions/actions/SystemUsage.qml \
           --replace-fail 'icon: "\uF538"' 'icon: "\uEFC5"'

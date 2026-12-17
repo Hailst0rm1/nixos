@@ -1,0 +1,307 @@
+diff --git a/src/assets/languages/en.json b/src/assets/languages/en.json
+index 8fa026b..84a8c9d 100644
+--- a/src/assets/languages/en.json
++++ b/src/assets/languages/en.json
+@@ -1929,11 +1929,15 @@
+       "tabs": {
+         "timer": "Timer",
+         "stopwatch": "Stopwatch",
+-        "pomodoro": "Pomodoro"
++        "pomodoro": "Pomodoro",
++        "alarm": "Alarm"
+       },
+       "stopwatch": {
+         "lap": "Lap {number}"
+       },
++      "alarm": {
++        "rings_at": "Rings at {time}"
++      },
+       "pomodoro": {
+         "phases": {
+           "focus": "Focus",
+@@ -1957,7 +1961,9 @@
+         "break_over_body": "Break time is up. Let's get back to focus!",
+         "pomo_skipped_title": "Pomodoro skipped",
+         "pomo_skipped_focus_body": "Focus session skipped. Moving to break.",
+-        "pomo_skipped_break_body": "Break skipped. Moving back to focus."
++        "pomo_skipped_break_body": "Break skipped. Moving back to focus.",
++        "alarm_title": "Alarm",
++        "alarm_body": "Your {time} alarm is going off."
+       }
+     },
+     "draw": {
+diff --git a/src/quickshell/WindowRegistry.js b/src/quickshell/WindowRegistry.js
+index 57a9bca..4c5fef5 100644
+--- a/src/quickshell/WindowRegistry.js
++++ b/src/quickshell/WindowRegistry.js
+@@ -145,6 +145,24 @@ var SURFACES = {
+             "right": { anchor: "center" }
+         }
+     },
++    "timer": {
++        id: "timer",
++        aliases: ["alarm"],
++        host: "master",
++        comp: "timer/TimerPanel.qml",
++        barRelative: false,
++        draggable: false,
++        preservePosition: false,
++        exclusiveGroup: "popover",
++        w: 420,
++        h: 440,
++        pos: {
++            "top": { anchor: "center" },
++            "bottom": { anchor: "center" },
++            "left": { anchor: "center" },
++            "right": { anchor: "center" }
++        }
++    },
+     "hidden": {
+         id: "hidden",
+         aliases: [],
+diff --git a/src/quickshell/quickactions/actions/Timer.qml b/src/quickshell/quickactions/actions/Timer.qml
+index b560b0f..c4dc674 100644
+--- a/src/quickshell/quickactions/actions/Timer.qml
++++ b/src/quickshell/quickactions/actions/Timer.qml
+@@ -12,7 +12,7 @@ Item {
+     property string safeActiveEdge: typeof activeEdge !== "undefined" ? activeEdge : "left"
+ 
+     function s(val) {
+-        return typeof scaleFunc === "function" ? scaleFunc(val) : val;
++        return typeof scaleFunc === "function" ? scaleFunc(val) : Scaler.s(val);
+     }
+ 
+     property real baseW: s(380)
+@@ -116,13 +116,14 @@ Item {
+             anchors.top: parent.top
+             anchors.horizontalCenter: parent.horizontalCenter
+             anchors.topMargin: root.s(12)
+-            width: root.s(270)
++            width: root.s(340)
+             height: root.s(36)
+             z: 10
+             options: [
+                 I18n.t("quickactions.timer.tabs.timer"),
+                 I18n.t("quickactions.timer.tabs.stopwatch"),
+-                I18n.t("quickactions.timer.tabs.pomodoro")
++                I18n.t("quickactions.timer.tabs.pomodoro"),
++                I18n.t("quickactions.timer.tabs.alarm")
+             ]
+             Binding { target: tabBar; property: "currentIndex"; value: root.tabMode }
+             accentColor: Festive.decorations ? Festive.green : ThemeBackend.mauve
+@@ -135,7 +136,8 @@ Item {
+             onToggled: index => {
+                 root.tabTouched = true;
+                 root.tabMode = index;
+-                FocusTimer.setActiveMode(index);
++                // FocusTimer's modes stop at pomodoro; the alarm runs beside them.
++                if (index < 3) FocusTimer.setActiveMode(index);
+             }
+         }
+ 
+@@ -220,6 +222,19 @@ Item {
+             widgetVisible: root.widgetVisible
+         }
+ 
++        FocusAlarmPanel {
++            anchors.top: tabBar.bottom
++            anchors.bottom: parent.bottom
++            anchors.left: parent.left
++            anchors.right: parent.right
++            visible: root.tabMode === 3
++            opacity: visible ? 1.0 : 0.0
++            Behavior on opacity { NumberAnimation { duration: 250 } }
++            scaleFn: root.s
++            isActiveTab: root.isActiveTab
++            widgetVisible: root.widgetVisible
++        }
++
+         Loader {
+             id: timerFaceOverLoader
+             anchors.top: tabBar.bottom
+diff --git a/src/quickshell/reusables/inputs/TimeSelector.qml b/src/quickshell/reusables/inputs/TimeSelector.qml
+index 6e4e4dc..4289f27 100644
+--- a/src/quickshell/reusables/inputs/TimeSelector.qml
++++ b/src/quickshell/reusables/inputs/TimeSelector.qml
+@@ -15,6 +15,9 @@ Item {
+     property bool isActive: false
+     property bool isWidgetVisible: true
+     property bool showSeconds: true
++    // A duration carries between segments; a wall-clock time does not, so
++    // nudging an alarm's minutes past a boundary leaves the hour where it is.
++    property bool wrapSegments: false
+     property bool isEditing: hoursSeg.isEditing || minsSeg.isEditing || secsSeg.isEditing
+ 
+     property string iconFont: ThemeBackend.iconFont
+@@ -86,8 +89,8 @@ Item {
+             h = Math.max(0, Math.min(99, h + dir));
+         } else if (root.activeSegment === 1) {
+             m += dir;
+-            if (m > 59) { m = 0; h++; }
+-            else if (m < 0) { if (h > 0) { m = 59; h--; } else { m = 0; } }
++            if (m > 59) { m = 0; if (!root.wrapSegments) h++; }
++            else if (m < 0) { if (root.wrapSegments) { m = 59; } else if (h > 0) { m = 59; h--; } else { m = 0; } }
+         } else if (root.activeSegment === 2 && root.showSeconds) {
+             sec += dir;
+             if (sec > 59) { 
+diff --git a/src/quickshell/reusables/qmldir b/src/quickshell/reusables/qmldir
+index e21b619..60f212a 100644
+--- a/src/quickshell/reusables/qmldir
++++ b/src/quickshell/reusables/qmldir
+@@ -30,6 +30,7 @@ FocusTimerControls 1.0 display/focustimer/FocusTimerControls.qml
+ FocusTimerPanel 1.0 display/focustimer/FocusTimerPanel.qml
+ FocusStopwatchPanel 1.0 display/focustimer/FocusStopwatchPanel.qml
+ FocusPomodoroPanel 1.0 display/focustimer/FocusPomodoroPanel.qml
++FocusAlarmPanel 1.0 display/focustimer/FocusAlarmPanel.qml
+ LiquidFill 1.0 display/LiquidFill.qml
+ MarqueeText 1.0 display/MarqueeText.qml
+ WallpaperBlur 1.0 display/WallpaperBlur.qml
+diff --git a/src/quickshell/singletons/system/FocusTimer.qml b/src/quickshell/singletons/system/FocusTimer.qml
+index c54c8fa..ebe5713 100644
+--- a/src/quickshell/singletons/system/FocusTimer.qml
++++ b/src/quickshell/singletons/system/FocusTimer.qml
+@@ -31,11 +31,18 @@ Item {
+     property int pomoTargetSessions: 4
+     property int pomoSessionsCount: 0
+ 
++    // Time of day the alarm rings, as ms since midnight. The armed epoch is
++    // derived from it at arm time, so a DST shift keeps the wall-clock hour.
++    property int alarmTimeOfDayMs: 7 * 3600 * 1000
++    property real alarmTargetEpoch: 0
++    property int alarmRemainingMs: 0
++
+     readonly property bool isTimerRunning: timerTargetEpoch > 0
+     readonly property bool isTimerIdle: !isTimerRunning && timerRemainingMs === timerPresetMs
+     readonly property bool isStopwatchRunning: swStartEpoch > 0
+     readonly property bool isPomoRunning: pomoTargetEpoch > 0
+-    readonly property bool anyActive: isTimerRunning || isStopwatchRunning || isPomoRunning
++    readonly property bool isAlarmArmed: alarmTargetEpoch > 0
++    readonly property bool anyActive: isTimerRunning || isStopwatchRunning || isPomoRunning || isAlarmArmed
+ 
+     // Raised when a countdown reaches zero, so TimerAlert can put a modal on
+     // screen alongside the one-shot notification.
+@@ -115,6 +122,44 @@ Item {
+         root.finished(title, body);
+     }
+ 
++    function formatTimeOfDay(ms) {
++        let h = Math.floor(ms / 3600000);
++        let m = Math.floor((ms % 3600000) / 60000);
++        return h.toString().padStart(2, '0') + ":" + m.toString().padStart(2, '0');
++    }
++
++    function notifyAlarm(ring) {
++        let title = I18n.t("quickactions.timer.notification.alarm_title");
++        let body = I18n.t("quickactions.timer.notification.alarm_body", { time: formatTimeOfDay(alarmTimeOfDayMs) });
++        notify(title, body, "preferences-system-time");
++        if (!ring) return;
++        root.finished(title, body);
++        Sounds.playSfx("notifications/Sine.wav", 1.0, 0, true);
++    }
++
++    // Built from a local calendar date rather than now + offset, so an alarm
++    // set for 07:00 still rings at 07:00 across a DST boundary.
++    function nextAlarmEpoch() {
++        let now = new Date();
++        let target = new Date(now.getFullYear(), now.getMonth(), now.getDate(),
++            Math.floor(alarmTimeOfDayMs / 3600000), Math.floor((alarmTimeOfDayMs % 3600000) / 60000), 0, 0);
++        if (target.getTime() <= now.getTime()) target.setDate(target.getDate() + 1);
++        return target.getTime();
++    }
++
++    function setAlarmTime(ms) {
++        // TimeSelector counts hours to 99; a wall clock stops at 23:59.
++        alarmTimeOfDayMs = Math.max(0, Math.min(ms, (23 * 3600 + 59 * 60) * 1000));
++        saveState();
++    }
++
++    function toggleAlarm() {
++        alarmTargetEpoch = alarmTargetEpoch > 0 ? 0 : nextAlarmEpoch();
++        alarmRemainingMs = Math.max(0, alarmTargetEpoch - Date.now());
++        saveState();
++        updateExportedState();
++    }
++
+     function saveState() {
+         if (!stateLoaded) return;
+         stateFile.save({
+@@ -132,7 +177,9 @@ Item {
+             pomoShortBreakLimit: pomoShortBreakLimit,
+             pomoLongBreakLimit: pomoLongBreakLimit,
+             pomoTargetSessions: pomoTargetSessions,
+-            pomoSessionsCount: pomoSessionsCount
++            pomoSessionsCount: pomoSessionsCount,
++            alarmTimeOfDayMs: alarmTimeOfDayMs,
++            alarmTargetEpoch: alarmTargetEpoch
+         });
+     }
+ 
+@@ -196,6 +243,18 @@ Item {
+                 pomoRemainingMs = data.pomoRemainingMs;
+                 pomoTargetEpoch = 0;
+             }
++
++            if (data.alarmTimeOfDayMs !== undefined) alarmTimeOfDayMs = data.alarmTimeOfDayMs;
++            if (data.alarmTargetEpoch && data.alarmTargetEpoch > 0) {
++                if (now >= data.alarmTargetEpoch) {
++                    // Rang while the shell was down: announce it, without a
++                    // tone or a modal for an alarm that is already stale.
++                    notifyAlarm(false);
++                } else {
++                    alarmTargetEpoch = data.alarmTargetEpoch;
++                    alarmRemainingMs = data.alarmTargetEpoch - now;
++                }
++            }
+         }
+         stateLoaded = true;
+         updateExportedState();
+@@ -225,6 +284,10 @@ Item {
+             list.push({ icon: "", time: formatTime(pomoRemainingMs, false), colorType: pomoState !== 0 ? "green" : "mauve" });
+         }
+ 
++        if (alarmTargetEpoch > 0) {
++            list.push({ icon: "\uF0F3", time: formatTime(alarmRemainingMs, false), colorType: "mauve" });
++        }
++
+         let key = JSON.stringify(list);
+         if (key === exportedStateKey) return;
+         exportedStateKey = key;
+@@ -370,6 +433,10 @@ Item {
+         let swMs = swStartEpoch > 0 ? swAccumulatedMs + (now - swStartEpoch) : swAccumulatedMs;
+         let pomoMs = pomoTargetEpoch > 0 ? Math.max(0, pomoTargetEpoch - now) : pomoRemainingMs;
+         return JSON.stringify({
++            alarm: {
++                armed: isAlarmArmed,
++                at: formatTimeOfDay(alarmTimeOfDayMs)
++            },
+             timer: {
+                 running: isTimerRunning,
+                 remaining: formatTime(timerMs, false),
+@@ -402,6 +469,8 @@ Item {
+ 
+         function status(): string { return root.statusJson(); }
+ 
++        function alarmToggle(): void { root.toggleAlarm(); }
++
+         function timerStart(ms: int): void {
+             if (ms > 0) root.setTimer(ms);
+             root.startMode(0);
+@@ -478,6 +547,18 @@ Item {
+                 }
+             }
+ 
++            if (root.alarmTargetEpoch > 0) {
++                let rem = root.alarmTargetEpoch - now;
++                if (rem <= 0) {
++                    root.alarmTargetEpoch = 0;
++                    root.alarmRemainingMs = 0;
++                    root.notifyAlarm(true);
++                    root.saveState();
++                } else {
++                    root.alarmRemainingMs = rem;
++                }
++            }
++
+             root.updateExportedState();
+         }
+     }

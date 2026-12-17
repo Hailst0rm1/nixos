@@ -1,79 +1,28 @@
-diff --git a/src/quickshell/bar/faces/workspaces/WorkspacesFace.qml b/src/quickshell/bar/faces/workspaces/WorkspacesFace.qml
-index 0e03a01..1e95a3b 100644
 --- a/src/quickshell/bar/faces/workspaces/WorkspacesFace.qml
 +++ b/src/quickshell/bar/faces/workspaces/WorkspacesFace.qml
-@@ -78,13 +78,13 @@ Item {
-         let dummy = configRevision;
-         if (typeof Config !== "undefined" && Config.rawSettings) {
-             if (Config.rawSettings.bar && Config.rawSettings.bar.workspaceCount !== undefined) {
--                return Math.max(2, Math.min(10, Config.rawSettings.bar.workspaceCount));
-+                return Math.max(2, Config.rawSettings.bar.workspaceCount);
-             }
-             if (Config.rawSettings.general && Config.rawSettings.general.workspaceCount !== undefined) {
--                return Math.max(2, Math.min(10, Config.rawSettings.general.workspaceCount));
-+                return Math.max(2, Config.rawSettings.general.workspaceCount);
-             }
-             if (Config.rawSettings.workspaceCount !== undefined) {
--                return Math.max(2, Math.min(10, Config.rawSettings.workspaceCount));
-+                return Math.max(2, Config.rawSettings.workspaceCount);
-             }
-         }
-         return 8;
-@@ -112,6 +112,13 @@ Item {
-         return false;
+@@ -1,6 +1,7 @@
+ import QtQuick
+ import QtQuick.Layouts
+ import Quickshell
++import Quickshell.Hyprland
+ import "../../../reusables"
+ import "../../../"
+ import "../../"
+@@ -51,11 +52,16 @@
+         let m = workspacesSettings.monitors;
+         return (perMonitorNumbering && m && m[myOutput]) ? m[myOutput] : null;
      }
- 
-+    // hyprsplit: this monitor's real workspace ids are [hyprWsStart, hyprWsStart + baseWorkspaceCount - 1],
-+    // not the flat 0..workspaceCount-1 range niri/sway use. Keyed off baseWorkspaceCount, not
-+    // workspaceCount: the latter grows with activeIndex, which is derived from hyprWsStart.
-+    property var hyprMonitor: (!isNiri && !isSway && !isMango && barWindow && barWindow.screen) ? Hyprland.monitorFor(barWindow.screen) : null
-+    property int hyprMonitorId: hyprMonitor ? hyprMonitor.id : 0
-+    property int hyprWsStart: hyprMonitorId * baseWorkspaceCount + 1
-+
-     ListModel {
-         id: workspaceListModel
++    // hyprsplit: an output with no entry under monitors owns the block its
++    // Hyprland monitor id gives it, [id * count + 1, (id + 1) * count]. The id
++    // follows hotplug; a fixed per-output map in settings would not.
++    readonly property var hyprMonitor: (perMonitorNumbering && !monitorBlock && barWindow && barWindow.screen) ? Hyprland.monitorFor(barWindow.screen) : null
+     readonly property int blockSize: {
+         let n = monitorBlock ? Math.floor(Number(monitorBlock.count)) : 0;
+-        return n >= 1 ? n : 0;
++        return n >= 1 ? n : (perMonitorNumbering ? baseWorkspaceCount : 0);
      }
-@@ -173,7 +180,7 @@ Item {
-         if (isNiri) return !!(niriExistingMap[index] && niriOccupiedMap[index]);
-         if (isSway) return !!swayOccupiedMap[index];
-         if (isMango) return !!(mangoOccupiedMap && MangoState.isOccupied(myOutput, index));
--        let ws = wsForId(index + 1);
-+        let ws = wsForId(hyprWsStart + index);
-         return ws !== null && ws.toplevels && ws.toplevels.values && ws.toplevels.values.length > 0;
+     readonly property int hyprBase: {
++        if (hyprMonitor) return hyprMonitor.id * baseWorkspaceCount;
+         let n = monitorBlock ? Math.floor(Number(monitorBlock.first)) : 0;
+         return (blockSize > 0 && n >= 1) ? n - 1 : 0;
      }
- 
-@@ -192,7 +199,7 @@ Item {
-         } else if (isMango) {
-             Quickshell.execDetached(["mmsg", "dispatch", "view," + wsId]);
-         } else {
--            Hyprland.dispatch("hl.dsp.focus({ workspace = " + wsId + " })");
-+            Hyprland.dispatch("split:workspace " + (hyprWsStart + index));
-         }
-     }
- 
-@@ -207,7 +214,8 @@ Item {
-         } else {
-             const fw = Hyprland.focusedWorkspace;
-             if (!fw) return -1;
--            idx = fw.id - 1;
-+            idx = fw.id - hyprWsStart;
-+            if (idx >= baseWorkspaceCount) return -1;
-         }
-         return idx >= 0 ? idx : -1;
-     }
-diff --git a/src/scripts/qs_manager.sh b/src/scripts/qs_manager.sh
-index ee64c96..9e4064a 100755
---- a/src/scripts/qs_manager.sh
-+++ b/src/scripts/qs_manager.sh
-@@ -99,9 +99,9 @@ if [[ "$ACTION" =~ ^[0-9]+$ ]]; then
-         fi
-     else
-         if [[ "$TARGET" == "move" ]]; then
--            hyprctl dispatch movetoworkspace "$ACTION" >/dev/null 2>&1 || hyprctl dispatch 'hl.dsp.window.move({ workspace = "'"$ACTION"'" })' >/dev/null 2>&1 &
-+            hyprctl dispatch "split:movetoworkspace $ACTION" >/dev/null 2>&1 &
-         else
--            hyprctl dispatch workspace "$ACTION" >/dev/null 2>&1 || hyprctl dispatch 'hl.dsp.focus({ workspace = "'"$ACTION"'" })' >/dev/null 2>&1 &
-+            hyprctl dispatch "split:workspace $ACTION" >/dev/null 2>&1 &
-         fi
-     fi
- 

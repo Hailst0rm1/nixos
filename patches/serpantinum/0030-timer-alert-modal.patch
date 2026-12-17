@@ -1,91 +1,73 @@
-diff --git a/src/quickshell/Shell.qml b/src/quickshell/Shell.qml
-index 58dd188..95520fd 100644
 --- a/src/quickshell/Shell.qml
 +++ b/src/quickshell/Shell.qml
-@@ -51,6 +51,7 @@ ShellRoot {
-     Launcher {}
-     Clipboard {}    
-     TimerPanel {}
-+    TimerAlert {}
- 
-     Polkit {}
+@@ -82,6 +82,7 @@
+         Polkit {}
+     }
      WellbeingLimitOverlay {}
-diff --git a/src/quickshell/qmldir b/src/quickshell/qmldir
-index cf6d2c2..44ad571 100644
++    TimerAlert {}
+     LazyLoader {
+         active: WhatsNew.isOpen
+         WhatsNewPopup {}
 --- a/src/quickshell/qmldir
 +++ b/src/quickshell/qmldir
-@@ -7,6 +7,7 @@ Floating 1.0 quickactions/Floating.qml
- FloatingEdgeTrigger 1.0 quickactions/FloatingEdgeTrigger.qml
+@@ -11,6 +11,7 @@
  Clipboard 1.0 clipboard/Clipboard.qml
- TimerPanel 1.0 timer/TimerPanel.qml
-+TimerAlert 1.0 timer/TimerAlert.qml
+ Dashboard 1.0 calendar/Dashboard.qml
  Launcher 1.0 launcher/Launcher.qml
++TimerAlert 1.0 timer/TimerAlert.qml
  ScreenshotOverlay 1.0 screenshot/ScreenshotOverlay.qml
  WallpaperEngine 1.0 wallpaper/WallpaperEngine.qml
-diff --git a/src/quickshell/singletons/system/TimerState.qml b/src/quickshell/singletons/system/TimerState.qml
-index d06562b..e007c97 100644
---- a/src/quickshell/singletons/system/TimerState.qml
-+++ b/src/quickshell/singletons/system/TimerState.qml
-@@ -6,4 +6,8 @@ QtObject {
+ WallpaperCarousel 1.0 wallpaper/WallpaperCarousel.qml
+--- a/src/quickshell/singletons/system/FocusTimer.qml
++++ b/src/quickshell/singletons/system/FocusTimer.qml
+@@ -37,6 +37,10 @@
+     readonly property bool isPomoRunning: pomoTargetEpoch > 0
+     readonly property bool anyActive: isTimerRunning || isStopwatchRunning || isPomoRunning
  
-     property var entries: []
-     readonly property bool isActive: entries.length > 0
-+
 +    // Raised when a countdown reaches zero, so TimerAlert can put a modal on
-+    // screen alongside the one-shot notification tone.
++    // screen alongside the one-shot notification.
 +    signal finished(string title, string body)
- }
-diff --git a/src/quickshell/timer/TimerFace.qml b/src/quickshell/timer/TimerFace.qml
-index c665c04..8bdc5d6 100644
---- a/src/quickshell/timer/TimerFace.qml
-+++ b/src/quickshell/timer/TimerFace.qml
-@@ -338,6 +338,10 @@ Item {
-             I18n.t("quickactions.timer.notification.alarm_body", { time: root.formatTimeOfDay(stateCache.alarmTimeOfDayMs) }),
-             "preferences-system-time"
-         );
-+        TimerState.finished(
-+            I18n.t("quickactions.timer.notification.alarm_title"),
-+            I18n.t("quickactions.timer.notification.alarm_body", { time: root.formatTimeOfDay(stateCache.alarmTimeOfDayMs) })
-+        );
-         if (typeof Sounds !== "undefined") Sounds.playSfx("notifications/Sine.wav", 1.0, 0, true);
-         root.saveFullState();
-         root.updateExportedState();
-@@ -446,6 +450,10 @@ Item {
-                             I18n.t("quickactions.timer.notification.timer_finished_body", { time: root.formatTime(stateCache.timerPresetMs, false) }),
-                             "preferences-system-time"
-                         );
-+                        TimerState.finished(
-+                            I18n.t("quickactions.timer.notification.timer_finished_title"),
-+                            I18n.t("quickactions.timer.notification.timer_finished_body", { time: root.formatTime(stateCache.timerPresetMs, false) })
-+                        );
-                         root.saveFullState();
-                     } else {
-                         stateCache.timerRemainingMs = rem;
-@@ -465,19 +473,14 @@ Item {
-                         stateCache.pomoRemainingMs = 0;
++
+     onAnyActiveChanged: updateExportedState()
  
-                         let phase = stateCache.pomoState;
--                        if (phase === 0) {
--                            root.notify(
--                                I18n.t("quickactions.timer.notification.focus_complete_title"),
--                                I18n.t("quickactions.timer.notification.focus_complete_body"),
--                                "preferences-system-time"
--                            );
--                        } else {
--                            root.notify(
--                                I18n.t("quickactions.timer.notification.break_over_title"),
--                                I18n.t("quickactions.timer.notification.break_over_body"),
--                                "preferences-system-time"
--                            );
--                        }
-+                        let pomoTitle = phase === 0
-+                            ? I18n.t("quickactions.timer.notification.focus_complete_title")
-+                            : I18n.t("quickactions.timer.notification.break_over_title");
-+                        let pomoBody = phase === 0
-+                            ? I18n.t("quickactions.timer.notification.focus_complete_body")
-+                            : I18n.t("quickactions.timer.notification.break_over_body");
-+                        root.notify(pomoTitle, pomoBody, "preferences-system-time");
-+                        TimerState.finished(pomoTitle, pomoBody);
+     onPomoWorkLimitChanged: {
+@@ -92,27 +96,21 @@
+     }
  
-                         pomodoroView.handleSessionComplete();
-                         root.saveFullState();
+     function notifyTimerFinished() {
+-        notify(
+-            I18n.t("quickactions.timer.notification.timer_finished_title"),
+-            I18n.t("quickactions.timer.notification.timer_finished_body", { time: formatTime(timerPresetMs, false) }),
+-            "preferences-system-time"
+-        );
++        let title = I18n.t("quickactions.timer.notification.timer_finished_title");
++        let body = I18n.t("quickactions.timer.notification.timer_finished_body", { time: formatTime(timerPresetMs, false) });
++        notify(title, body, "preferences-system-time");
++        root.finished(title, body);
+     }
+ 
+     function notifyPomoPhaseEnded() {
+-        if (pomoState === 0) {
+-            notify(
+-                I18n.t("quickactions.timer.notification.focus_complete_title"),
+-                I18n.t("quickactions.timer.notification.focus_complete_body"),
+-                "preferences-system-time"
+-            );
+-        } else {
+-            notify(
+-                I18n.t("quickactions.timer.notification.break_over_title"),
+-                I18n.t("quickactions.timer.notification.break_over_body"),
+-                "preferences-system-time"
+-            );
+-        }
++        let title = I18n.t(pomoState === 0
++            ? "quickactions.timer.notification.focus_complete_title"
++            : "quickactions.timer.notification.break_over_title");
++        let body = I18n.t(pomoState === 0
++            ? "quickactions.timer.notification.focus_complete_body"
++            : "quickactions.timer.notification.break_over_body");
++        notify(title, body, "preferences-system-time");
++        root.finished(title, body);
+     }
+ 
+     function saveState() {

@@ -1,18 +1,27 @@
 --- a/src/quickshell/WindowRegistry.js
 +++ b/src/quickshell/WindowRegistry.js
-@@ -147,6 +147,15 @@ function getLayout(name, mx, my, mw, mh, userScale, barPosition) {
-                 "right": { anchor: "left" } 
-             } 
-         },
-+        "sysmon": { 
-+            w: 1150, h: 780, comp: "syspanel/SysMonPanel.qml", 
-+            pos: { 
-+                "top": { anchor: "center" }, 
-+                "bottom": { anchor: "center" }, 
-+                "left": { anchor: "center" }, 
-+                "right": { anchor: "center" } 
-+            } 
-+        },
-         "hidden": { 
-             w: 1, h: 1, comp: "", 
-             pos: { 
+@@ -127,6 +127,24 @@
+             "right": { anchor: "left" }
+         }
+     },
++    "sysmon": {
++        id: "sysmon",
++        aliases: [],
++        host: "master",
++        comp: "syspanel/SysMonPanel.qml",
++        barRelative: false,
++        draggable: false,
++        preservePosition: false,
++        exclusiveGroup: "popover",
++        w: 1150,
++        h: 780,
++        pos: {
++            "top": { anchor: "center" },
++            "bottom": { anchor: "center" },
++            "left": { anchor: "center" },
++            "right": { anchor: "center" }
++        }
++    },
+     "hidden": {
+         id: "hidden",
+         aliases: [],

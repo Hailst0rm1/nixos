@@ -1,24 +1,20 @@
-diff --git a/src/quickshell/Shell.qml b/src/quickshell/Shell.qml
-index 95520fd..edf1d5a 100644
 --- a/src/quickshell/Shell.qml
 +++ b/src/quickshell/Shell.qml
-@@ -52,6 +52,7 @@ ShellRoot {
-     Clipboard {}    
-     TimerPanel {}
+@@ -83,6 +83,7 @@
+     }
+     WellbeingLimitOverlay {}
      TimerAlert {}
 +    YubiKeyToast {}
- 
-     Polkit {}
-     WellbeingLimitOverlay {}
-diff --git a/src/quickshell/qmldir b/src/quickshell/qmldir
-index 44ad571..1deeb37 100644
+     LazyLoader {
+         active: WhatsNew.isOpen
+         WhatsNewPopup {}
 --- a/src/quickshell/qmldir
 +++ b/src/quickshell/qmldir
-@@ -8,6 +8,7 @@ FloatingEdgeTrigger 1.0 quickactions/FloatingEdgeTrigger.qml
- Clipboard 1.0 clipboard/Clipboard.qml
- TimerPanel 1.0 timer/TimerPanel.qml
+@@ -12,6 +12,7 @@
+ Dashboard 1.0 calendar/Dashboard.qml
+ Launcher 1.0 launcher/Launcher.qml
  TimerAlert 1.0 timer/TimerAlert.qml
 +YubiKeyToast 1.0 yubikey/YubiKeyToast.qml
- Launcher 1.0 launcher/Launcher.qml
  ScreenshotOverlay 1.0 screenshot/ScreenshotOverlay.qml
  WallpaperEngine 1.0 wallpaper/WallpaperEngine.qml
+ WallpaperCarousel 1.0 wallpaper/WallpaperCarousel.qml

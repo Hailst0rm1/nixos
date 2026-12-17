@@ -1,8 +1,6 @@
-diff --git a/src/quickshell/bar/faces/sysmon/SysMonFace.qml b/src/quickshell/bar/faces/sysmon/SysMonFace.qml
-index 39122a7..2eb7437 100644
 --- a/src/quickshell/bar/faces/sysmon/SysMonFace.qml
 +++ b/src/quickshell/bar/faces/sysmon/SysMonFace.qml
-@@ -125,29 +125,29 @@ Item {
+@@ -84,30 +84,29 @@
          Behavior on y { NumberAnimation { duration: 800; easing.type: Easing.OutQuint } }
      }
  
@@ -16,13 +14,15 @@ index 39122a7..2eb7437 100644
          property color accentColor: root.basePrimary
 -        property bool showText: textVal !== ""
 -        property bool useSineWave: root.useSineWave
-         property bool initAnimTrigger: (!barWindow || !!(root.activeTarget && root.activeTarget.isPreview))
+-        property int sparkleIndex: 0
+         property bool initAnimTrigger: (!barWindow || root.isPreview)
  
          property real animValue: initAnimTrigger ? value : 0
          Behavior on animValue { NumberAnimation { duration: 600; easing.type: Easing.OutQuint } }
  
          property real fillRatio: Math.max(0.0, Math.min(1.0, isNaN(animValue) ? 0.0 : animValue))
--
++        property real fillY: height * (1.0 - fillRatio)
+ 
 -        implicitWidth: root.circleSize
 -        implicitHeight: root.circleSize
 -        width: implicitWidth
@@ -31,11 +31,9 @@ index 39122a7..2eb7437 100644
 -        color: "transparent"
 -        // Each gauge pops on its own hover, like the wifi/bt/volume/kb pills.
 -        scale: circleMouse.containsMouse ? 1.03 : 1.0
-+        property real fillY: height * (1.0 - fillRatio)
-+
 +        height: sysLayout.pillHeight
 +        width: sysLayout.pillWidth
-+        radius: Math.min(Math.max(0, ThemeBackend.borderRadius - (barWindow ? barWindow.cs(2) : 2)), height / 2)
++        radius: Math.min(Math.max(0, ThemeBackend.borderRadius - root.s(2)), height / 2)
 +        color: root.isCompact ? Qt.lighter(ThemeBackend.surface0, 1.18) : ThemeBackend.surface0
 +        border.color: root.isCompact ? ThemeBackend.surface2 : ThemeBackend.surface1
 +        border.width: 1
@@ -45,15 +43,45 @@ index 39122a7..2eb7437 100644
          Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
  
          Timer {
-@@ -165,37 +165,120 @@ Item {
+@@ -117,68 +116,126 @@
          }
+ 
+         opacity: initAnimTrigger ? 1.0 : 0.0
+-        transform: [
+-            Rotation {
+-                origin.x: circleRoot.width / 2
+-                origin.y: baubleLoader.item ? baubleLoader.item.pivotY : 0
+-                angle: baubleLoader.item ? baubleLoader.item.swing : 0
+-            },
+-            Translate {
+-                x: (!root.isVertical || initAnimTrigger) ? 0 : root.s(15)
+-                y: (root.isVertical || initAnimTrigger) ? 0 : root.s(15)
+-                Behavior on x { NumberAnimation { duration: 620; easing.type: Easing.OutQuint } }
+-                Behavior on y { NumberAnimation { duration: 620; easing.type: Easing.OutQuint } }
+-            }
+-        ]
++        transform: Translate {
++            x: (!root.isVertical || initAnimTrigger) ? 0 : root.s(15)
++            y: (root.isVertical || initAnimTrigger) ? 0 : root.s(15)
++            Behavior on x { NumberAnimation { duration: 620; easing.type: Easing.OutQuint } }
++            Behavior on y { NumberAnimation { duration: 620; easing.type: Easing.OutQuint } }
++        }
          Behavior on opacity { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
  
--        ShaderEffect {
--            id: circleGauge
+-        Loader {
+-            id: baubleLoader
+-            active: root.isChristmas
 +        Canvas {
 +            id: pillCanvas
              anchors.fill: parent
+-            sourceComponent: Component {
+-                SysMonBauble {
+-                    value: circleRoot.fillRatio
+-                    u: root.s(root.isCompact ? 0.8 : 1)
+-                    running: root.christmasRunning
+-                    sparkleOffset: (circleRoot.sparkleIndex * 1300) % 3900
+-                    sparkleDelay: 3800
+-                }
 +            renderTarget: Canvas.FramebufferObject
 +            renderStrategy: Canvas.Cooperative
 +
@@ -92,31 +120,54 @@ index 39122a7..2eb7437 100644
 +                ctx.fill();
 +                ctx.restore();
 +            }
- 
--            property vector2d itemSize: Qt.vector2d(width, height)
--            property real fillRatio: circleRoot.fillRatio
--            property real strokeWidth: barWindow ? barWindow.cs(2.2) : 2.2
--            property real useSineWave: circleRoot.useSineWave ? 1.0 : 0.0
--            property color accentColor: circleRoot.accentColor
--            property vector4d params: Qt.vector4d(barWindow ? barWindow.cs(0.9) : 0.9, 0.0, 0.0, 0.0)
--
--            fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/gauges/circular_wave_gauge.frag.qsb"
++
 +            Connections {
 +                target: pillRoot
 +                enabled: root.isSysVisible
 +                function onFillRatioChanged() { pillCanvas.requestPaint(); }
 +                function onAccentColorChanged() { pillCanvas.requestPaint(); }
+             }
+         }
+ 
+-        ShaderEffect {
+-            id: circleGauge
+-            visible: !root.isChristmas
+-            anchors.fill: parent
++        Row {
++            anchors.centerIn: parent
++            spacing: root.s(root.isCompact ? 3 : 4)
+ 
+-            property vector2d itemSize: Qt.vector2d(width, height)
+-            property real fillRatio: circleRoot.fillRatio
+-            property real strokeWidth: root.lineThickness * root.s(100) / 100
+-            property real useSineWave: circleRoot.useSineWave ? 1.0 : 0.0
+-            property color accentColor: circleRoot.accentColor
+-            property vector4d params: Qt.vector4d(root.s(0.9), 0.0, 0.0, 0.0)
++            Text {
++                text: icon
++                font.family: ThemeBackend.iconFont
++                font.pixelSize: root.s(root.isCompact ? 13.5 : 14.5)
++                color: root.isCompact ? ThemeBackend.text : ThemeBackend.subtext0
++                anchors.verticalCenter: parent.verticalCenter
++            }
+ 
+-            fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/gauges/circular_wave_gauge.frag.qsb"
++            Text {
++                text: textVal
++                font.family: ThemeBackend.fontFamily
++                font.pixelSize: root.s(root.isCompact ? 12 : 13)
++                font.bold: true
++                color: ThemeBackend.text
++                anchors.verticalCenter: parent.verticalCenter
 +            }
          }
  
 -        Text {
-+        Row {
-+            id: baseContentRow
-             anchors.centerIn: parent
+-            anchors.centerIn: parent
 -            text: circleRoot.showText ? circleRoot.textVal : circleRoot.icon
 -            font.pixelSize: Math.round(circleRoot.showText
--                ? (barWindow ? barWindow.cs(root.isCompact ? 7.5 : 9) : (root.isCompact ? 7.5 : 9))
--                : (barWindow ? barWindow.cs(root.isCompact ? 9 : 11) : (root.isCompact ? 9 : 11)))
+-                ? root.s(root.isCompact ? 7.5 : 9)
+-                : root.s(root.isCompact ? 9 : 11))
 -            font.bold: circleRoot.showText
 -            font.family: circleRoot.showText
 -                ? ((ThemeBackend.fontFamily !== undefined && ThemeBackend.fontFamily !== "") ? ThemeBackend.fontFamily : "sans-serif")
@@ -124,28 +175,7 @@ index 39122a7..2eb7437 100644
 -            color: (ThemeBackend.text !== undefined && ThemeBackend.text !== "") ? ThemeBackend.text : "#ffffff"
 -            horizontalAlignment: Text.AlignHCenter
 -            verticalAlignment: Text.AlignVCenter
-+            spacing: barWindow ? barWindow.cs(root.isCompact ? 3 : 4) : (root.isCompact ? 3 : 4)
-+
-+            Text {
-+                text: icon
-+                font.family: ThemeBackend.iconFont
-+                font.pixelSize: barWindow ? barWindow.cs(root.isCompact ? 13.5 : 14.5) : (root.isCompact ? 13.5 : 14.5)
-+                color: root.isCompact ? ThemeBackend.text : ThemeBackend.subtext0
-+                anchors.verticalCenter: parent.verticalCenter
-+            }
-+
-+            Text {
-+                text: textVal
-+                font.family: ThemeBackend.fontFamily
-+                font.pixelSize: barWindow ? barWindow.cs(root.isCompact ? 12 : 13) : (root.isCompact ? 12 : 13)
-+                font.bold: true
-+                color: ThemeBackend.text
-+                anchors.verticalCenter: parent.verticalCenter
-+            }
-+        }
-+
 +        Item {
-+            id: fillClipBox
 +            anchors.bottom: parent.bottom
 +            anchors.left: parent.left
 +            anchors.right: parent.right
@@ -161,12 +191,12 @@ index 39122a7..2eb7437 100644
 +
 +                Row {
 +                    anchors.centerIn: parent
-+                    spacing: barWindow ? barWindow.cs(root.isCompact ? 3 : 4) : (root.isCompact ? 3 : 4)
++                    spacing: root.s(root.isCompact ? 3 : 4)
 +
 +                    Text {
 +                        text: icon
 +                        font.family: ThemeBackend.iconFont
-+                        font.pixelSize: barWindow ? barWindow.cs(root.isCompact ? 13.5 : 14.5) : (root.isCompact ? 13.5 : 14.5)
++                        font.pixelSize: root.s(root.isCompact ? 13.5 : 14.5)
 +                        color: Qt.rgba(ThemeBackend.crust.r, ThemeBackend.crust.g, ThemeBackend.crust.b, 0.75)
 +                        anchors.verticalCenter: parent.verticalCenter
 +                    }
@@ -174,7 +204,7 @@ index 39122a7..2eb7437 100644
 +                    Text {
 +                        text: textVal
 +                        font.family: ThemeBackend.fontFamily
-+                        font.pixelSize: barWindow ? barWindow.cs(root.isCompact ? 12 : 13) : (root.isCompact ? 12 : 13)
++                        font.pixelSize: root.s(root.isCompact ? 12 : 13)
 +                        font.bold: true
 +                        color: ThemeBackend.crust
 +                        anchors.verticalCenter: parent.verticalCenter
@@ -189,13 +219,13 @@ index 39122a7..2eb7437 100644
              anchors.fill: parent
              hoverEnabled: true
              cursorShape: Qt.PointingHandCursor
-@@ -209,12 +292,13 @@ Item {
-         vertical: root.isVertical
+@@ -193,14 +250,14 @@
          anchors.centerIn: parent
-         spacing: barWindow ? barWindow.cs(root.isCompact ? 5 : 6) : (root.isCompact ? 5 : 6)
+         anchors.verticalCenterOffset: (root.isChristmas && !root.isVertical) ? root.circleSize * 0.1 : 0
+         spacing: root.s(root.isCompact ? 5 : 6)
 -        property int circleSize: root.circleSize
-+        property int pillHeight: barWindow ? barWindow.cs(root.isCompact ? 28 : 30) : (root.isCompact ? 28 : 30)
-+        property int pillWidth: barWindow ? barWindow.cs(root.isCompact ? 48 : 52) : (root.isCompact ? 48 : 52)
++        property int pillHeight: root.s(root.isCompact ? 28 : 30)
++        property int pillWidth: root.s(root.isCompact ? 48 : 52)
  
          Repeater {
              model: root.activeStats
@@ -203,9 +233,11 @@ index 39122a7..2eb7437 100644
 -            SysMonCircle {
 +            SysMonPill {
                  readonly property string statType: modelData
+-                sparkleIndex: index
                  value: {
                      if (statType === "cpu") return isNaN(SysData.cpu) ? 0 : SysData.cpu / 100.0;
-@@ -224,7 +308,10 @@ Item {
+                     if (statType === "ram") return isNaN(SysData.ramPercent) ? 0 : SysData.ramPercent / 100.0;
+@@ -209,7 +266,10 @@
                      return 0;
                  }
                  textVal: {
@@ -217,7 +249,7 @@ index 39122a7..2eb7437 100644
                      return "";
                  }
                  icon: {
-@@ -235,10 +322,10 @@ Item {
+@@ -220,10 +280,10 @@
                      return "";
                  }
                  accentColor: {

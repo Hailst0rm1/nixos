@@ -38,7 +38,7 @@ PanelWindow {
     }
 
     Connections {
-        target: TimerState
+        target: FocusTimer
         function onFinished(title, body) {
             alertWindow.alertTitle = title;
             alertWindow.alertBody = body;

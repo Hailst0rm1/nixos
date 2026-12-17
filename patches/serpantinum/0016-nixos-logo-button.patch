@@ -1,35 +1,34 @@
-diff --git a/src/quickshell/bar/faces/left/LeftFace.qml b/src/quickshell/bar/faces/left/LeftFace.qml
-index 2ed76fa..5bc7b71 100644
---- a/src/quickshell/bar/faces/left/LeftFace.qml
-+++ b/src/quickshell/bar/faces/left/LeftFace.qml
-@@ -68,6 +68,7 @@ Item {
+--- a/src/quickshell/bar/faces/left/ActionsFace.qml
++++ b/src/quickshell/bar/faces/left/ActionsFace.qml
+@@ -87,6 +87,7 @@
      component MenuButton: Item {
          id: menuBtn
          property string glyph: ""
 +        property bool logo: false
-         signal clicked()
- 
-         width: root.isVertical ? root.s(root.isCompact ? 28 : 30) : root.s(root.isCompact ? 30 : 32)
-@@ -85,10 +86,10 @@ Item {
-             visible: !root.iconOnly
+         property bool active: false
+         property color activeColor: ThemeBackend.peach
+         property int glyphYOffset: 0
+@@ -110,10 +111,10 @@
              cornerRadius: Math.max(0, ThemeBackend.borderRadius - root.s(2))
              buttonIcon: menuBtn.glyph
+             iconOffsetY: menuBtn.glyphYOffset
 -            iconFontSize: root.s(root.isCompact ? 14 : 15)
 +            iconFontSize: menuBtn.logo ? root.s(root.isCompact ? 17 : 18) : root.s(root.isCompact ? 14 : 15)
-             accentColor: root.isCompact ? Qt.lighter(ThemeBackend.surface0, 1.18) : ThemeBackend.surface0
-             bgOpacity: root.barOpacity
--            textColor: isHoveredOrHighlighted ? ThemeBackend.text : (root.isCompact ? ThemeBackend.subtext0 : ThemeBackend.overlay2)
-+            textColor: menuBtn.logo ? "#ffffff" : (isHoveredOrHighlighted ? ThemeBackend.text : (root.isCompact ? ThemeBackend.subtext0 : ThemeBackend.overlay2))
+             accentColor: menuBtn.active ? menuBtn.activeColor : (root.isCompact ? Qt.lighter(ThemeBackend.surface0, 1.18) : ThemeBackend.surface0)
+             bgOpacity: menuBtn.active ? 1.0 : root.barOpacity
+-            textColor: menuBtn.active ? ThemeBackend.crust : (isHoveredOrHighlighted ? ThemeBackend.text : (root.isCompact ? ThemeBackend.subtext0 : ThemeBackend.overlay2))
++            textColor: menuBtn.logo ? "#ffffff" : menuBtn.active ? ThemeBackend.crust : (isHoveredOrHighlighted ? ThemeBackend.text : (root.isCompact ? ThemeBackend.subtext0 : ThemeBackend.overlay2))
              onClicked: menuBtn.clicked()
          }
  
-@@ -128,7 +129,8 @@ Item {
-         MenuButton {
-             id: settingsBtn
-             visible: root.effectiveShowSettings
--            glyph: "󰒓"
-+            glyph: "󱄅"
-+            logo: true
-             onClicked: if (!root.isPreview) Quickshell.execDetached(["bash", "-c", Caching.serpantinumDir + "/scripts/qs_manager.sh open settings"])
-         }
- 
+@@ -374,7 +375,9 @@
+                 readonly property string itemId: modelData
+                 slot: index
+                 slotId: modelData
+-                glyph: BarModuleRegistry.menuItemIcon(itemId)
++                // The settings button carries the NixOS logo (nf-md-nix).
++                logo: itemId === "settings"
++                glyph: logo ? "󱄅" : BarModuleRegistry.menuItemIcon(itemId)
+                 glyphYOffset: itemId === "nightlight" ? -1 : 0
+                 active: itemId === "nightlight" ? root.nightLightActive : (itemId === "caffeine" ? root.caffeineActive : false)
+                 activeColor: itemId === "caffeine" ? Qt.tint(ThemeBackend.peach, "#5c3016") : ThemeBackend.yellow

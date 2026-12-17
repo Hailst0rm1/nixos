@@ -5,7 +5,7 @@
 // every other master-window panel.
 //
 // Two data sources feed it. CPU, RAM and CPU temperature come from the existing
-// SysData singleton (upstream's watchers/sys_fetcher.sh), subscribed only while
+// SysData singleton (fed by `serpantinum-core watch sysinfo`), subscribed only while
 // this panel is visible. GPU, ZRAM and the process table come from
 // watchers/sysmon_fetcher.py, polled here on the same 2s cadence — see that
 // script for why the process scan reads /proc directly instead of shelling to ps.

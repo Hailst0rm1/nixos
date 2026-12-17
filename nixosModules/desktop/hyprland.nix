@@ -38,6 +38,10 @@ in {
         GTK_USE_PORTAL = "1";
       };
 
+    # serpantinum 2.7 turns on its own file manager, Ski, which claims the
+    # folder handler, FileManager1 and the FileChooser portal. Keep Strata's.
+    programs.ski.enable = lib.mkIf strataChooser false;
+
     # serpantinum's screen recorder shells out to gpu-screen-recorder, whose
     # KMS capture path needs a root helper for /dev/dri/card*. Without this the
     # helper is launched through pkexec, so every recording opens a password

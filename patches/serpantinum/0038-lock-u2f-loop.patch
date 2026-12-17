@@ -1,9 +1,7 @@
-diff --git a/src/quickshell/lock/Lock.qml b/src/quickshell/lock/Lock.qml
-index 0d6581a..d9c5129 100644
 --- a/src/quickshell/lock/Lock.qml
 +++ b/src/quickshell/lock/Lock.qml
-@@ -16,6 +16,12 @@ Scope {
-     property int resumeRevision: 0
+@@ -21,6 +21,12 @@
+     property int shownSurfaces: 0
  
      property int connectedScreenCount: 1
 +    // pam_u2f's cue message is only set while the key is flashing for a touch.
@@ -15,7 +13,7 @@ index 0d6581a..d9c5129 100644
      property bool fingerprintAvailable: false
      property bool fpUnsupported: false
      property bool fpHolding: false
-@@ -124,21 +130,21 @@ Scope {
+@@ -136,21 +142,21 @@
          command: [
              "bash",
              "-c",
@@ -42,32 +40,32 @@ index 0d6581a..d9c5129 100644
          onExited: (exitCode) => root.noFpPamReady = exitCode === 0
      }
  
-@@ -243,6 +249,7 @@ Scope {
+@@ -259,6 +265,7 @@
  
      function beginAuth() {
          if (!rootLock.locked || root.isUnlocking) return;
 +        if (!u2fPam.active) u2fPam.start();
          root.startFingerprint();
-         passwordStartTimer.restart();
-     }
-@@ -252,6 +259,8 @@ Scope {
+         if (root.usesNoFpPassword()) root.startPassword(true);
+         else passwordStartTimer.restart();
+@@ -285,6 +292,8 @@
          fingerprintSettleTimer.stop();
          passwordStartTimer.stop();
          passwordRetryTimer.stop();
 +        u2fRetryTimer.stop();
 +        if (u2fPam.active) u2fPam.abort();
+         root.clearPendingPassword();
          root.fpAborting = true;
          root.fpHolding = false;
-         if (fpPam.active) fpPam.abort();
-@@ -382,6 +391,7 @@ Scope {
+@@ -430,6 +439,7 @@
          root.fpUnsupported = false;
          root.fingerprintAvailable = false;
          fingerprintUnlockTimer.stop();
 +        root.u2fShown = false;
+         root.shownSurfaces = 0;
          rootLock.locked = true;
          pamActionTimer.start();
-     }
-@@ -455,6 +465,54 @@ Scope {
+@@ -528,6 +538,54 @@
          onError: root.markFingerprintUnsupported()
      }
  
@@ -122,11 +120,9 @@ index 0d6581a..d9c5129 100644
      PamContext {
          id: pam
  
-diff --git a/src/quickshell/lock/LockScreen.qml b/src/quickshell/lock/LockScreen.qml
-index bed53a7..4dae0ca 100644
 --- a/src/quickshell/lock/LockScreen.qml
 +++ b/src/quickshell/lock/LockScreen.qml
-@@ -24,6 +24,77 @@ FocusScope {
+@@ -28,6 +28,77 @@
      anchors.fill: parent
      focus: true
  
@@ -204,7 +200,7 @@ index bed53a7..4dae0ca 100644
      Rectangle {
          anchors.fill: parent
          color: ThemeBackend.crust
-@@ -638,6 +709,15 @@ FocusScope {
+@@ -630,6 +701,15 @@
              LockPowerControls {
                  screenRoot: lockScreenRoot
              }
@@ -219,4 +215,4 @@ index bed53a7..4dae0ca 100644
 +            }
      }
      }
- }
+ 

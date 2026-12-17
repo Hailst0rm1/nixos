@@ -1,8 +1,6 @@
-diff --git a/src/quickshell/bar/TopBar.qml b/src/quickshell/bar/TopBar.qml
-index 074261f..9b7ce8f 100644
---- a/src/quickshell/bar/TopBar.qml
-+++ b/src/quickshell/bar/TopBar.qml
-@@ -298,6 +298,16 @@ Item {
+--- a/src/quickshell/bar/BarLayout.qml
++++ b/src/quickshell/bar/BarLayout.qml
+@@ -268,6 +268,16 @@
      }
  
      property real gap: barWindow ? barWindow.s(2) : 2
@@ -12,14 +10,14 @@ index 074261f..9b7ce8f 100644
 +    // their groupHovered, and isHovered here would close the loop.
 +    readonly property bool centerGroupHovered: {
 +        if (!isModuleGrouped("timedate") || !isModuleGrouped("weather")) return false;
-+        let td = getPositionedWidget("timedate");
-+        let wt = getPositionedWidget("weather");
++        let td = getModuleItem("timedate");
++        let wt = getModuleItem("weather");
 +        return !!((td && td.selfHovered) || (wt && wt.selfHovered));
 +    }
      property real groupGap: barWindow ? -barWindow.s(4) : -4
      property real gap8: barWindow ? barWindow.s(10) : 10
      property real groupPad: (!isSolid || distinctPills) ? (barWindow ? barWindow.s(4) : 4) : 0
-@@ -770,6 +780,13 @@ Item {
+@@ -647,6 +657,13 @@
  
              property var metrics: getGroupMetrics()
  
@@ -30,10 +28,10 @@ index 074261f..9b7ce8f 100644
 +            scale: hovered ? 1.03 : 1.0
 +            Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
 +
-             x: metrics.x
-             height: metrics.h
-             y: barWindow ? (barWindow.baseOffsetY + (barWindow.barHeight - height) / 2) : 0
-@@ -778,11 +795,13 @@ Item {
+             x: contentWrapper.isVertical
+                 ? (function() {
+                     let bThick = barWindow ? barWindow.barHeight : 40;
+@@ -663,11 +680,13 @@
              opacity: visible ? 1.0 : 0.0
  
              color: (groupGlass.active || (ThemeBackend.liquidGlass && groupBlur.active)) ? "transparent" : ((contentWrapper.isSolid && contentWrapper.distinctPills)
@@ -49,11 +47,11 @@ index 074261f..9b7ce8f 100644
              WallpaperBlur {
                  id: groupBlur
                  z: -1
-@@ -831,6 +850,7 @@ Item {
+@@ -727,6 +746,7 @@
              distinctPills: contentWrapper.distinctPills
              moduleActive: contentWrapper.isModuleActive(modelData)
              isGrouped: contentWrapper.isModuleGrouped(modelData)
 +            groupHovered: (modelData === "timedate" || modelData === "weather") ? contentWrapper.centerGroupHovered : false
              providedBackdrop: { void groupBgRepeater.count; void contentWrapper.groupRev; return contentWrapper ? contentWrapper.backdropFor(modelData) : null; }
-             targetX: contentWrapper.getModuleX(modelData, contentWrapper.layoutState)
-             suppressAnimation: contentWrapper.suppressAnimation
+             targetX: contentWrapper.isVertical ? contentWrapper.getCrossX(barMod) : contentWrapper.getModuleAxisPos(modelData, contentWrapper.layoutState)
+             targetY: contentWrapper.isVertical ? contentWrapper.getModuleAxisPos(modelData, contentWrapper.layoutState) : 0

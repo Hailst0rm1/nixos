@@ -1,7 +1,17 @@
---- a/src/quickshell/clipboard/Clipboard.qml	2026-09-02 08:31:09.597583556 +0200
-+++ b/src/quickshell/clipboard/Clipboard.qml	2026-09-02 08:41:33.341162012 +0200
-@@ -36,6 +36,9 @@
-     }
+diff --git a/src/quickshell/clipboard/Clipboard.qml b/src/quickshell/clipboard/Clipboard.qml
+index c09df2f..0f35e15 100644
+--- a/src/quickshell/clipboard/Clipboard.qml
++++ b/src/quickshell/clipboard/Clipboard.qml
+@@ -3,6 +3,7 @@ import QtQuick.Window
+ import QtQuick.Layouts
+ import QtQuick.Controls
+ import QtQuick.Shapes
++import QtQuick.Effects
+ import Quickshell
+ import Quickshell.Wayland
+ import Quickshell.Io
+@@ -29,6 +30,9 @@ ShellOverlayWindow {
+     onEscapeDismissed: closeClipboard()
  
      function closeClipboard() {
 +        // Tear the LocalSend card down too: leaving the receiver running past
@@ -10,8 +20,8 @@
          ClipboardController.hide();
      }
  
-@@ -362,6 +365,172 @@
-         running: false
+@@ -360,6 +364,172 @@ ShellOverlayWindow {
+         }
      }
  
 +    // ---------------------------------------------------------------------
@@ -183,8 +193,8 @@
      function refreshClips() {
          clipboardWindow.clipOffset = 0;
          clipboardWindow.hasMoreClips = true;
-@@ -566,6 +735,269 @@
-         onClicked: closeClipboard()
+@@ -522,6 +692,269 @@ ShellOverlayWindow {
+         edges: [clipboardWindow.attachEdge]
      }
  
 +    // ---------------------------------------------------------------------
@@ -452,8 +462,8 @@
 +
      Item {
          id: container
- 
-@@ -955,6 +1387,66 @@
+         readonly property Item glassBackdropItem: clipboardSurface.backdrop
+@@ -732,6 +1165,66 @@ ShellOverlayWindow {
                          }
                      }
  

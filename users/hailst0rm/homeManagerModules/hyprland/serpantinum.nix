@@ -60,13 +60,6 @@ in {
     # those PUA codepoints, rendering as the wrong glyph.
     home.packages = [pkgs.font-awesome_6];
 
-    # The clipboard panel is a cliphist front end: clipboard/clip_fetcher.py
-    # shells out to `cliphist list`. serpantinum bundles the cliphist binary but
-    # starts no watcher, so with nothing running `cliphist store` the database
-    # stays empty and the panel renders a search field over an empty list. This
-    # runs the two wl-paste watchers (text and images) that feed it.
-    services.cliphist.enable = true;
-
     programs.serpantinum = {
       enable = true;
       # Built via overlays.default against our nixpkgs 26.05, not
@@ -111,7 +104,14 @@ in {
           };
           # Edge-hover Quick Actions sidebar.
           quickactions = false;
+          # Daily anonymous usage ping to upstream's telemetry endpoint.
+          dailyPing = false;
+          # The updater can't install on Nix; this also stops its update check.
+          autoUpdate = false;
         };
+
+        # Caps Lock toggles threw a popup every time.
+        osd.showCapsLock = false;
 
         # `> cmd` in the launcher shells out through this prefix; upstream
         # defaults it to kitty, which this system does not install.
@@ -127,9 +127,12 @@ in {
           # launcher already has its own keybind.
           menuShowLauncher = false;
           # Must track hyprland.nix's plugin.hyprsplit.num_workspaces — patch 5
-          # (WorkspacesWidget.qml) uses this to compute each monitor's real
+          # (WorkspacesFace.qml) uses this to compute each monitor's real
           # workspace-id range (mon_id * workspaceCount + 1 ...).
           workspaceCount = 5;
+          # Turns on the per-monitor path patch 5 extends; without it every
+          # monitor shows workspaces 1-5.
+          workspaces.perMonitorNumbering = true;
           modules = {
             left = ["left" "workspaces" ["media"]];
             center = [["timedate" "weather"]];
@@ -247,8 +250,8 @@ in {
         # Clipboard history — its own window, mutually exclusive with the
         # launcher rather than part of the shared popup stack.
         "$mainMod SHIFT, P, exec, serpantinum msg toggle clipboard"
-        # Timer/stopwatch/pomodoro/alarm — moved out of the quickactions
-        # sidebar into a panel of its own, so it reclaims v1's focustime bind.
+        # Timer/stopwatch/pomodoro/alarm: upstream's sidebar Timer tab in a
+        # window of its own (patch 0042), since the sidebar is switched off.
         "$mainMod SHIFT, T, exec, serpantinum msg toggle timer"
         # System monitor. R for "resources" — S and T were already taken, and
         # SHIFT+B is the SystemPanel sidebar, which is a different thing.

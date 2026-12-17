@@ -1,74 +1,92 @@
-diff --git a/src/quickshell/calendar/CalendarPopup.qml b/src/quickshell/calendar/CalendarPopup.qml
-index de59a6f..c22f9c9 100644
 --- a/src/quickshell/calendar/CalendarPopup.qml
 +++ b/src/quickshell/calendar/CalendarPopup.qml
-@@ -432,14 +432,21 @@ Item {
-         calendarModel.clear();
- 
+@@ -439,17 +439,26 @@
+         let cells = [];
+         let todayIdx = -1;
          for (let i = firstDay - 1; i >= 0; i--) {
--            calendarModel.append({ dayNum: (daysInPrevMonth - i).toString(), isCurrentMonth: false, isToday: false });
-+            calendarModel.append({ dayNum: (daysInPrevMonth - i).toString(), isCurrentMonth: false, isToday: false, isWeek: false });
+-            cells.push({ dayNum: (daysInPrevMonth - i).toString(), isCurrentMonth: false, isToday: false });
++            cells.push({ dayNum: (daysInPrevMonth - i).toString(), isCurrentMonth: false, isToday: false, isWeek: false });
          }
          for (let i = 1; i <= daysInMonth; i++) {
--            calendarModel.append({ dayNum: i.toString(), isCurrentMonth: true, isToday: (isRealCurrentMonth && i === todayDate) });
-+            calendarModel.append({ dayNum: i.toString(), isCurrentMonth: true, isToday: (isRealCurrentMonth && i === todayDate), isWeek: false });
+             let isT = isRealCurrentMonth && i === todayDate;
+             if (isT) todayIdx = cells.length;
+-            cells.push({ dayNum: i.toString(), isCurrentMonth: true, isToday: isT });
++            cells.push({ dayNum: i.toString(), isCurrentMonth: true, isToday: isT, isWeek: false });
          }
-         let remaining = 42 - calendarModel.count;
+         let remaining = 42 - cells.length;
          for (let i = 1; i <= remaining; i++) {
--            calendarModel.append({ dayNum: i.toString(), isCurrentMonth: false, isToday: false });
-+            calendarModel.append({ dayNum: i.toString(), isCurrentMonth: false, isToday: false, isWeek: false });
-+        }
+-            cells.push({ dayNum: i.toString(), isCurrentMonth: false, isToday: false });
++            cells.push({ dayNum: i.toString(), isCurrentMonth: false, isToday: false, isWeek: false });
+         }
 +        // ISO week number ahead of each row: the week is the one its Thursday
-+        // falls in, counted from that Thursday's own year.
-+        for (let r = 0; r < 6; r++) {
++        // falls in, counted from that Thursday's own year. Bottom row first so
++        // each r * 7 still points at the row's first day.
++        for (let r = 5; r >= 0; r--) {
 +            let thu = new Date(targetYear, targetMonth, 1 - firstDay + 7 * r + 3);
 +            let dayOfYear = Math.round((thu - new Date(thu.getFullYear(), 0, 1)) / 86400000);
-+            calendarModel.insert(r * 8, { dayNum: (Math.floor(dayOfYear / 7) + 1).toString(), isCurrentMonth: false, isToday: false, isWeek: true });
-         }
-     }
++            cells.splice(r * 7, 0, { dayNum: (Math.floor(dayOfYear / 7) + 1).toString(), isCurrentMonth: false, isToday: false, isWeek: true });
++        }
++        if (todayIdx >= 0) todayIdx += Math.floor(todayIdx / 7) + 1;
  
-@@ -895,6 +902,16 @@ Item {
-                         Layout.bottomMargin: window.s(4)
-                         layoutDirection: I18n.layoutDirection
+         if (window.todayCellIndex !== todayIdx) window.todayCellIndex = todayIdx;
  
-+                        Text {
-+                            Layout.preferredWidth: window.s(22)
-+                            text: "W"
-+                            font.family: ThemeBackend.fontFamily
-+                            font.weight: Font.Black
-+                            font.pixelSize: window.s(11.5)
-+                            color: window.overlay0
-+                            horizontalAlignment: Text.AlignHCenter
-+                        }
+@@ -594,10 +603,10 @@
+                     readonly property bool todayCell: isToday
+                     readonly property bool hovered: dayHover.hovered
+                     readonly property color accentColor: isToday ? (Festive.decorations ? Festive.red : window.textAccent) : "transparent"
+-                    readonly property color displayTextColor: isToday ? (Festive.decorations ? Festive.cream : ThemeBackend.base) : (isCurrentMonth ? ThemeBackend.text : ThemeBackend.surface0)
+-                    Layout.fillWidth: true
++                    readonly property color displayTextColor: isWeek ? ThemeBackend.overlay0 : (isToday ? (Festive.decorations ? Festive.cream : ThemeBackend.base) : (isCurrentMonth ? ThemeBackend.text : ThemeBackend.surface0))
++                    Layout.fillWidth: !isWeek
+                     Layout.fillHeight: true
+-                    Layout.preferredWidth: 1
++                    Layout.preferredWidth: isWeek ? window.s(22) : 1
+                     Layout.preferredHeight: 1
+                     z: todayCell && Festive.decorations ? 2 : 0
+                     radius: window.s(5)
+@@ -630,14 +639,14 @@
+                     id: dayCell
+                     readonly property bool todayCell: isToday
+                     readonly property bool hovered: dayHover.hovered
+-                    readonly property color accentColor: isToday ? (Festive.decorations ? Festive.red : window.textAccent) : (!isCurrentMonth ? ThemeBackend.surface0 : "transparent")
+-                    readonly property bool needsGlass: isToday || !isCurrentMonth
++                    readonly property color accentColor: isToday ? (Festive.decorations ? Festive.red : window.textAccent) : ((!isCurrentMonth && !isWeek) ? ThemeBackend.surface0 : "transparent")
++                    readonly property bool needsGlass: isToday || (!isCurrentMonth && !isWeek)
+                     readonly property bool glassActive: dayGlassLoader.item !== null && dayGlassLoader.item.active
+-                    readonly property color rawTextColor: isCurrentMonth ? ThemeBackend.text : ThemeBackend.subtext0
++                    readonly property color rawTextColor: isWeek ? ThemeBackend.overlay0 : (isCurrentMonth ? ThemeBackend.text : ThemeBackend.subtext0)
+                     readonly property color displayTextColor: (glassActive && (0.2126 * rawTextColor.r + 0.7152 * rawTextColor.g + 0.0722 * rawTextColor.b) < 0.5) ? ThemeBackend.text : rawTextColor
+-                    Layout.fillWidth: true
++                    Layout.fillWidth: !isWeek
+                     Layout.fillHeight: true
+-                    Layout.preferredWidth: 1
++                    Layout.preferredWidth: isWeek ? window.s(22) : 1
+                     Layout.preferredHeight: 1
+                     z: todayCell && Festive.decorations ? 2 : 0
+                     radius: window.s(5)
+@@ -884,6 +893,16 @@
+                             spacing: 0
+                             layoutDirection: I18n.layoutDirection
+ 
++                            Text {
++                                Layout.preferredWidth: window.s(22)
++                                text: "W"
++                                font.family: ThemeBackend.fontFamily
++                                font.weight: Font.Black
++                                font.pixelSize: window.s(11.5)
++                                color: ThemeBackend.overlay0
++                                horizontalAlignment: Text.AlignHCenter
++                            }
 +
-                         Repeater {
-                             model: [I18n.t("calendar.days.mo"), I18n.t("calendar.days.tu"), I18n.t("calendar.days.we"), I18n.t("calendar.days.th"), I18n.t("calendar.days.fr"), I18n.t("calendar.days.sa"), I18n.t("calendar.days.su")]
-                             Text {
-@@ -912,7 +929,7 @@ Item {
-                     GridLayout {
-                         Layout.fillWidth: true
-                         Layout.fillHeight: true
--                        columns: 7
-+                        columns: 8
-                         rowSpacing: window.s(2)
-                         columnSpacing: window.s(3)
-                         layoutDirection: I18n.layoutDirection
-@@ -923,7 +940,8 @@ Item {
-                         Repeater {
-                             model: calendarModel
-                             ClickButton {
--                                Layout.fillWidth: true
-+                                Layout.fillWidth: !isWeek
-+                                Layout.preferredWidth: isWeek ? window.s(22) : -1
-                                 Layout.fillHeight: true
-                                 enabled: false
-                                 buttonText: dayNum
-@@ -932,7 +950,7 @@ Item {
-                                 horizontalPadding: 0
-                                 accentColor: isToday ? window.textAccent : ((ThemeBackend.liquidGlass && !isCurrentMonth) ? window.surface0 : "transparent")
-                                 glassTintScale: isToday ? 2.6 : 1.0
--                                textColor: ThemeBackend.liquidGlass ? (isCurrentMonth ? window.text : window.subtext0) : (isToday ? window.base : (isCurrentMonth ? window.text : window.surface0))
-+                                textColor: isWeek ? window.overlay0 : (ThemeBackend.liquidGlass ? (isCurrentMonth ? window.text : window.subtext0) : (isToday ? window.base : (isCurrentMonth ? window.text : window.surface0)))
-                             }
-                         }
-                     }
+                             Repeater {
+                                 model: [I18n.t("calendar.days.mo"), I18n.t("calendar.days.tu"), I18n.t("calendar.days.we"), I18n.t("calendar.days.th"), I18n.t("calendar.days.fr"), I18n.t("calendar.days.sa"), I18n.t("calendar.days.su")]
+                                 Text {
+@@ -929,7 +948,7 @@
+                             GridLayout {
+                                 z: 1
+                                 anchors.fill: parent
+-                                columns: 7
++                                columns: 8
+                                 rowSpacing: window.s(2)
+                                 columnSpacing: window.s(3)
+                                 layoutDirection: I18n.layoutDirection
