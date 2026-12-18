@@ -49,15 +49,15 @@
     ${builtins.readFile ./issue-queue.ts}
   '';
 
-  # Listen on the Tailscale address only: the firewall is off on some hosts, so
-  # 0.0.0.0 would put the agents' control plane on the LAN. Waits for tailscaled.
+  # Listen on localhost only; Tailscale Serve publishes it as
+  # https://<host>.<tailnet>.ts.net, so nothing plain-HTTP faces the network.
+  # Waits for tailscaled, since Serve needs it up.
   serve = pkgs.writeShellScript "t3code-serve" ''
     for _ in $(seq 60); do
-      ip=$(${lib.getExe config.services.tailscale.package} ip -4 2>/dev/null) && [ -n "$ip" ] && break
+      ${lib.getExe config.services.tailscale.package} ip -4 >/dev/null 2>&1 && break
       sleep 5
     done
-    [ -n "$ip" ] || { echo "t3code: no Tailscale address" >&2; exit 1; }
-    exec ${t3} serve --host "$ip" --port ${toString cfg.port}
+    exec ${t3} serve --host 127.0.0.1 --port ${toString cfg.port} --tailscale-serve
   '';
 
   # Retries while the server starts up; "already exists" counts as done.
@@ -77,7 +77,7 @@ in {
     port = lib.mkOption {
       type = lib.types.port;
       default = 3773;
-      description = "Port the server listens on, on this machine's Tailscale address.";
+      description = "Local port the server listens on (127.0.0.1); Tailscale Serve publishes it over HTTPS on port 443.";
     };
     connect = lib.mkOption {
       type = lib.types.bool;
@@ -148,6 +148,8 @@ in {
     environment.etc."t3code/workflows/issue-queue.ts" = lib.mkIf cfg.issueQueue.enable {source = queueFile;};
 
     # Start at boot without a login, so the master can reach this machine.
+    # Lets the server, running as this user, set up Tailscale Serve.
+    services.tailscale.extraSetFlags = ["--operator=${config.username}"];
     users.users.${config.username}.linger = lib.mkDefault true;
 
     systemd.user.services.t3code = {
