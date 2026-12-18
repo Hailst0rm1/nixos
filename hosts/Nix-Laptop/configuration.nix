@@ -35,6 +35,7 @@ in {
   system.theme.name = "navy";
 
   services.openssh.enable = true;
+  services.t3code.enable = true; # T3 Code worker, linked from Nix-Server
   services.velociraptor.enable = false;
   services.timesketch.enable = false;
   services.openrelik.enable = false;

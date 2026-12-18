@@ -43,6 +43,7 @@ in {
   boot.loader.grub.devices = lib.mkForce ["nodev"];
 
   services.openssh.enable = true;
+  services.t3code.enable = true; # T3 Code worker, linked from Nix-Server
 
   services.nas.client = {
     enable = true;

@@ -38,6 +38,7 @@ in {
   security.sops.enable = true;
   security.yubikey.enable = true;
   services.tailscaleAutoconnect.enable = true;
+  services.t3code.enable = true; # T3 Code worker, linked from Nix-Server
   services.ollama.enable = true; # gpt-oss:20b on the RTX 5080, served over the tailnet
 
   # Theme

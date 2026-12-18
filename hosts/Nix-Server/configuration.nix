@@ -424,6 +424,30 @@
     };
 
     proton-bridge.enable = true;
+    # Master: runs the ready-for-agent queue and hands issues to linked workers.
+    t3code = {
+      enable = true;
+      issueQueue = {
+        enable = true;
+        # Most preferred first. Ids come from `t3 environment list` after linking.
+        machines = [
+          {
+            name = "tower";
+            environment = "<Nix-Tower id>";
+          }
+          {
+            name = "workstation";
+            environment = "<Nix-Workstation id>";
+          }
+          {
+            name = "laptop";
+            environment = "<Nix-Laptop id>";
+          }
+          {name = "server";} # this machine
+        ];
+        projects = []; # { project = "/home/hailst0rm/Code/<repo>"; machines = ["tower" "laptop"]; } (default: all, in the order above)
+      };
+    };
     nas = {
       enable = true;
       diskId = "usb-Samsung_Portable_SSD_T5_1234568390CD-0:0";

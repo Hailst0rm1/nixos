@@ -190,6 +190,24 @@
       port = lib.mkDefault 8088;
     };
     proton-bridge.enable = lib.mkDefault false;
+    # T3 Code: web UI for coding agents. Every agent host runs a server; the
+    # master (issueQueue.enable) runs the ready-for-agent queue and hands
+    # issues to the others over linked environments.
+    t3code = {
+      enable = lib.mkDefault false;
+      port = lib.mkDefault 3773;
+      connect = lib.mkDefault false;
+      issueQueue = {
+        enable = lib.mkDefault false;
+        runtimeMode = lib.mkDefault "full-access";
+        model = lib.mkDefault {
+          instanceId = "claudeAgent";
+          model = "claude-opus-5-5";
+        };
+        projects = lib.mkDefault [];
+        machines = lib.mkDefault [{name = "master";}]; # most preferred first
+      };
+    };
 
     syncthing-sync = {
       enable = lib.mkDefault false;
