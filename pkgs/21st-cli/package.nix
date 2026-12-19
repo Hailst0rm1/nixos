@@ -7,14 +7,14 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "21st-cli";
-  version = "1.18.1";
+  version = "1.19.12";
 
   # Published only as a bundled npm tarball — package.json has `repository:
   # null` and no GitHub mirror exists, so there is nothing to fetchFromGitHub.
   # The npm URL carries the version, so this pin is honest.
   src = fetchurl {
     url = "https://registry.npmjs.org/@21st-dev/cli/-/cli-${finalAttrs.version}.tgz";
-    hash = "sha256-Sp3+B4WtONpOwppROLrmzDmIhUePOKtSplV+T1j5PpM=";
+    hash = "sha256-saTd4n4pw1T3gnLKlk5LPIglsi0qTnQvJPnn2aaobwI=";
   };
 
   # `21st install-skill` fetches these three markdown files from 21st.dev at
@@ -59,20 +59,20 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     skillSources = {
       "21st-cli-use" = fetchurl {
         url = "https://21st.dev/skills/21st-cli-use.md";
-        hash = "sha256-3J8A0LEi5gAg1jv6kRN2tOapRvMvSMi2LW8PtJhRbPg=";
+        hash = "sha256-tMzT/YXJGVZc4Sg6XixN6pH0XyXRRjKmI+YaGkQQ3ic=";
       };
       # 21st-cli-use delegates the generate/iterate flow to this skill.
       "21st-ai" = fetchurl {
         url = "https://21st.dev/skills/21st-ai.md";
-        hash = "sha256-vN66BRyVeS9m+MIqnpTosJvpPoe+BgS+H2GaWiUnZSs=";
+        hash = "sha256-vS5UlQg5+s4xELUEL7VrbOfdfE+pLZyaOxzTrXS99SE=";
       };
       "21st-registry" = fetchurl {
         url = "https://21st.dev/skills/21st-registry.md";
-        hash = "sha256-sd18oAODtz2Jv6aybovNlyTI8DyDssZqvXC9rhigm3Q=";
+        hash = "sha256-854GCTGXopC+MykrMKRbVjdkxrAYNjsEWCVI8wiVeEQ=";
       };
       "21st-design-sync" = fetchurl {
         url = "https://21st.dev/skills/21st-design-sync.md";
-        hash = "sha256-ZcyUyELgZvadiRSvPdlJI1RUGLKOH7IwWUc7/1K9D+Q=";
+        hash = "sha256-fs4xeJXm63cfEY+wsQqAQvnLjt6eFhjOurELOSInKlw=";
       };
     };
   };
