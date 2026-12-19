@@ -10,11 +10,11 @@
 # this was written.
 stdenv.mkDerivation (finalAttrs: {
   pname = "t3code-cli";
-  version = "0.1.16";
+  version = "0.1.17";
 
   src = fetchurl {
     url = "https://github.com/pingdotgg/t3code/releases/download/v${finalAttrs.version}/t3-${finalAttrs.version}-linux-x64.tar.gz";
-    hash = "sha256-8bp+86ZAEmz9/9Mo4t28PWNKolEYmInxCyJCpIHUE8o=";
+    hash = "sha256-v09ftCfMxE2YD2eIQlL+vI809ZAqwHc0wcrCsrM/My4=";
   };
 
   nativeBuildInputs = [autoPatchelfHook makeBinaryWrapper];
