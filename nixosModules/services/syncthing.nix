@@ -304,6 +304,8 @@ in {
       lib.nameValuePair "syncthing-stignore-${id}" {
         description = "Place .stignore for Syncthing folder '${id}'";
         after = ["syncthing.service"];
+        # Re-run on switch whenever the rules change; the script itself never does.
+        restartTriggers = [folder.stignore];
         wantedBy = ["multi-user.target"];
         serviceConfig = {
           Type = "oneshot";
