@@ -35,7 +35,10 @@ in {
   system.theme.name = "navy";
 
   services.openssh.enable = true;
-  services.t3code.enable = true; # T3 Code worker, linked from Nix-Server
+  services.t3code = {
+    enable = true; # T3 Code worker, linked from Nix-Server
+    connect = true; # phone push for threads run here; link with `t3 connect link --publish-only`
+  };
   services.velociraptor.enable = false;
   services.timesketch.enable = false;
   services.openrelik.enable = false;
@@ -73,10 +76,18 @@ in {
           label = "NixOS Config";
           path = "/home/hailst0rm/.nixos";
           stignore = ''
+            // Sync the tracked agent rules and skills; the rest of .claude stays per machine.
+            !/.claude/rules
+            !/.claude/skills
             .claude
             .codegraph
             .direnv
             result
+            /.git/logs
+            /.git/FETCH_HEAD
+            /.git/ORIG_HEAD
+            /.git/COMMIT_EDITMSG
+            /.git/gk
           '';
         };
         "code" = {
@@ -88,6 +99,26 @@ in {
           stignore = ''
             /*-worktrees
             /*/.git/worktrees
+            // Per-machine git state: reflogs, fetch results and T3's restore
+            // points. A restore point can arrive before the data it names,
+            // which breaks every fetch on the receiving machine.
+            /*/.git/logs
+            /*/.git/refs/t3
+            /*/.git/FETCH_HEAD
+            /*/.git/ORIG_HEAD
+            /*/.git/COMMIT_EDITMSG
+            /*/.git/gk
+            /*/.git/*.log
+            /*/.git/claude-skill-updates
+            /*/.git/*-hook-head
+            // Build output, caches and dev databases each machine makes itself.
+            /*/target
+            node_modules
+            .direnv
+            .codegraph
+            .svelte-kit
+            .pgdata
+            *.db-shm
           '';
         };
         "notsliver" = {

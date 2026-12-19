@@ -476,10 +476,18 @@
         label = "NixOS Config";
         path = "/mnt/nas/NixOS";
         stignore = ''
+          // Sync the tracked agent rules and skills; the rest of .claude stays per machine.
+          !/.claude/rules
+          !/.claude/skills
           .claude
           .codegraph
           .direnv
           result
+          /.git/logs
+          /.git/FETCH_HEAD
+          /.git/ORIG_HEAD
+          /.git/COMMIT_EDITMSG
+          /.git/gk
         '';
       };
       "code" = {
@@ -491,6 +499,26 @@
         stignore = ''
           /*-worktrees
           /*/.git/worktrees
+          // Per-machine git state: reflogs, fetch results and T3's restore
+          // points. A restore point can arrive before the data it names,
+          // which breaks every fetch on the receiving machine.
+          /*/.git/logs
+          /*/.git/refs/t3
+          /*/.git/FETCH_HEAD
+          /*/.git/ORIG_HEAD
+          /*/.git/COMMIT_EDITMSG
+          /*/.git/gk
+          /*/.git/*.log
+          /*/.git/claude-skill-updates
+          /*/.git/*-hook-head
+          // Build output, caches and dev databases each machine makes itself.
+          /*/target
+          node_modules
+          .direnv
+          .codegraph
+          .svelte-kit
+          .pgdata
+          *.db-shm
         '';
       };
       "notsliver" = {
