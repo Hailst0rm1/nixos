@@ -427,25 +427,30 @@
     # Master: runs the ready-for-agent queue and hands issues to linked workers.
     t3code = {
       enable = true;
+      connect = true; # phone push; link with `t3 connect link --publish-only`
+      autoPull = true; # always on, so it pulls the synced checkouts for every machine
       issueQueue = {
-        enable = true;
+        # Off until you're ready to test; set true and rebuild Server to start it.
+        enable = false;
         # Most preferred first. Ids come from `t3 environment list` after linking.
+        # Nix-Workstation: link it, then add it here.
         machines = [
           {
             name = "tower";
-            environment = "<Nix-Tower id>";
-          }
-          {
-            name = "workstation";
-            environment = "<Nix-Workstation id>";
+            environment = "9ef3b019-fb3e-44fd-a2ff-ccced8ea8a4e";
           }
           {
             name = "laptop";
-            environment = "<Nix-Laptop id>";
+            environment = "cfe70366-d57c-4415-882b-f1e95fd32c2f";
           }
           {name = "server";} # this machine
         ];
-        projects = []; # { project = "/home/hailst0rm/Code/<repo>"; machines = ["tower" "laptop"]; } (default: all, in the order above)
+        projects = [
+          {
+            project = "/home/hailst0rm/Code/Helios";
+            machines = ["tower" "laptop"];
+          }
+        ];
       };
     };
     nas = {

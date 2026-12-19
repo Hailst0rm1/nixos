@@ -197,12 +197,16 @@
       enable = lib.mkDefault false;
       port = lib.mkDefault 3773;
       connect = lib.mkDefault false;
+      autoPull = lib.mkDefault false; # one machine only: checkouts are Syncthing-synced
+      settings = lib.mkDefault {}; # shared preferences (`t3 policy settings` paths)
+      lockedSettings = lib.mkDefault {};
+      theme = lib.mkDefault ../nixosModules/services/t3code/dfirmed.json;
       issueQueue = {
         enable = lib.mkDefault false;
         runtimeMode = lib.mkDefault "full-access";
         model = lib.mkDefault {
           instanceId = "claudeAgent";
-          model = "claude-opus-5-5";
+          model = "claude-sonnet-5-5";
         };
         projects = lib.mkDefault [];
         machines = lib.mkDefault [{name = "master";}]; # most preferred first

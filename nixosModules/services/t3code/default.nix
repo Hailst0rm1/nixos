@@ -7,26 +7,35 @@
   cfg = config.services.t3code;
   t3 = lib.getExe cfg.package;
 
-  # Defaults the UI may change (locked = false); limits it may not.
+  # Policy settings are `t3 policy settings` paths. `settings` are defaults:
+  # they fill what a machine hasn't saved, and the UI may change them there.
+  # Locked values hold on every machine and the UI can't change them.
+  default = value: {
+    inherit value;
+    locked = false;
+  };
+  lock = value: {
+    inherit value;
+    locked = true;
+  };
   policy = {
     schemaVersion = 1;
     organization = "NixOS config";
-    settings = {
-      workflowsEnabled = {
-        value = cfg.issueQueue.enable;
-        locked = true;
-      };
-      # Dfirmed rule 8: a usage limit is not a stop, the run resumes when it resets.
-      autoResumeLimitedThreads = {
-        value = true;
-        locked = false;
-      };
-      # Agent CLIs come from Nix; the update button can't change them.
-      enableProviderUpdateChecks = {
-        value = false;
-        locked = false;
-      };
-    };
+    settings =
+      lib.mapAttrs (_: default) cfg.settings
+      // lib.mapAttrs (_: lock) cfg.lockedSettings
+      // {
+        workflowsEnabled = lock cfg.issueQueue.enable;
+        # Shared checkouts are Syncthing-synced: two machines pulling at once
+        # write conflicting .git files, so one machine pulls for all.
+        defaultAutoPull = lock cfg.autoPull;
+        # The Dfirmed workflow squash-merges and reads conventional commits.
+        pullRequestMergeMethod = lock "squash";
+        "sourceControlWritingStyle.mode" = lock "repo_conventions";
+      }
+      # Agents here run with full access: a new device signed into the Connect
+      # account still needs a code approved from a device you already trust.
+      // lib.optionalAttrs cfg.connect {requireConnectDeviceApproval = lock true;};
     limits = {
       telemetry = false;
       connect = cfg.connect;
@@ -60,6 +69,15 @@
     exec ${t3} serve --host 127.0.0.1 --port ${toString cfg.port} --tailscale-serve
   '';
 
+  # Publishes the theme on every start; makes it the environment theme only
+  # while this machine has none, so a theme picked in the UI stays.
+  publishTheme = pkgs.writeShellScript "t3code-theme" ''
+    dir="$HOME/.t3/userdata"
+    install -Dm644 ${cfg.theme} "$dir/themes/${themeId}.json"
+    grep -qs '"defaultTheme"' "$dir/settings.json" || ${t3} theme set ${themeId}
+  '';
+  themeId = lib.removeSuffix ".json" (baseNameOf cfg.theme);
+
   # Retries while the server starts up; "already exists" counts as done.
   registerProjects = pkgs.writeShellScript "t3code-register-projects" ''
     for p in ${lib.escapeShellArgs (map (q: q.project) cfg.issueQueue.projects)}; do
@@ -79,6 +97,26 @@ in {
       default = 3773;
       description = "Local port the server listens on (127.0.0.1); Tailscale Serve publishes it over HTTPS on port 443.";
     };
+    autoPull = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "Fast-forward clean checkouts automatically. Enable on one machine only: checkouts are Syncthing-synced.";
+    };
+    settings = lib.mkOption {
+      type = lib.types.attrsOf lib.types.anything;
+      default = {};
+      description = "Preferences shared by every machine, keyed by `t3 policy settings` path. Defaults: they fill what a machine hasn't saved, and its UI may change them.";
+    };
+    lockedSettings = lib.mkOption {
+      type = lib.types.attrsOf lib.types.anything;
+      default = {};
+      description = "Settings held on every machine, keyed by `t3 policy settings` path; the UI can't change them. Lock `worktreeCleanup` along with any `storageCleanup.worktree*` path.";
+    };
+    theme = lib.mkOption {
+      type = lib.types.nullOr lib.types.path;
+      default = null;
+      description = "Theme JSON published on every start; its file name is its id. It becomes the theme where none is set.";
+    };
     connect = lib.mkOption {
       type = lib.types.bool;
       default = false;
@@ -95,7 +133,7 @@ in {
         type = lib.types.attrsOf lib.types.str;
         default = {
           instanceId = "claudeAgent";
-          model = "claude-opus-5-5";
+          model = "claude-sonnet-5-5";
         };
         description = "Agent that runs each issue: a provider instance id and one of its model slugs (`t3 thread start --help`).";
       };
@@ -148,6 +186,30 @@ in {
     environment.etc."t3code/workflows/issue-queue.ts" = lib.mkIf cfg.issueQueue.enable {source = queueFile;};
 
     # Start at boot without a login, so the master can reach this machine.
+    # T3's browser downloads a prebuilt headless Chromium; nix-ld gives it the
+    # libraries `sudo t3 browser setup` would install with apt.
+    programs.nix-ld.libraries = with pkgs; [
+      glib
+      nspr
+      nss
+      atk
+      at-spi2-atk
+      at-spi2-core
+      dbus
+      expat
+      libgbm
+      libxkbcommon
+      systemd # libudev
+      alsa-lib
+      libx11
+      libxcomposite
+      libxdamage
+      libxext
+      libxfixes
+      libxrandr
+      libxcb
+    ];
+
     # Lets the server, running as this user, set up Tailscale Serve.
     services.tailscale.extraSetFlags = ["--operator=${config.username}"];
     users.users.${config.username}.linger = lib.mkDefault true;
@@ -165,6 +227,7 @@ in {
         T3CODE_WORKFLOWS = "/etc/t3code/workflows";
       };
       serviceConfig = {
+        ExecStartPre = lib.mkIf (cfg.theme != null) "-${publishTheme}";
         ExecStart = serve;
         Restart = "on-failure";
         RestartSec = 10;
