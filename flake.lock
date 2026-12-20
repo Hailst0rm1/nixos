@@ -1001,6 +1001,7 @@
         "spicetify-nix": "spicetify-nix",
         "stylix": "stylix",
         "uv2nix": "uv2nix",
+        "workflow": "workflow",
         "zen-browser": "zen-browser"
       }
     },
@@ -1329,6 +1330,23 @@
         "owner": "pyproject-nix",
         "repo": "uv2nix",
         "type": "github"
+      }
+    },
+    "workflow": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797801795,
+        "narHash": "sha256-N0f9Ej9CjAwHCkrfVltR5pqna67vkOS/KV5g+DfjKH8=",
+        "ref": "main",
+        "rev": "3ae2c81aec7607f1ec0aa3de274c1427a4c0a5e0",
+        "revCount": 458,
+        "type": "git",
+        "url": "ssh://git@github-dfirmed/Dfirmed/workflow"
+      },
+      "original": {
+        "ref": "main",
+        "type": "git",
+        "url": "ssh://git@github-dfirmed/Dfirmed/workflow"
       }
     },
     "xdph": {

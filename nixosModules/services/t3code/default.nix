@@ -1,5 +1,6 @@
 {
   config,
+  inputs,
   lib,
   pkgs,
   ...
@@ -59,7 +60,8 @@
     const RUNTIME_MODE = ${builtins.toJSON cfg.issueQueue.runtimeMode};
     const MODEL = ${builtins.toJSON cfg.issueQueue.model};
     const T3_BIN = ${builtins.toJSON t3};
-    ${builtins.readFile ./issue-queue.ts}
+    const POLL_INTERVAL = ${builtins.toJSON cfg.issueQueue.pollInterval};
+    ${builtins.readFile "${inputs.workflow}/templates/t3/workflows/issue-queue.ts"}
   '';
 
   # Listen on localhost only; Tailscale Serve publishes it as
@@ -128,6 +130,11 @@ in {
     };
     issueQueue = {
       enable = lib.mkEnableOption "the issue-queue workflow: ready-for-agent issues run one at a time per machine. Enable on the master host only";
+      pollInterval = lib.mkOption {
+        type = lib.types.nonEmptyStr;
+        default = "2 minutes";
+        description = "How often T3 checks for eligible issues.";
+      };
       runtimeMode = lib.mkOption {
         type = lib.types.enum ["full-access" "auto" "auto-accept-edits" "approval-required"];
         default = "full-access";

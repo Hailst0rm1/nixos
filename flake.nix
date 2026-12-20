@@ -135,6 +135,12 @@
       flake = false;
     };
 
+    # Shared T3 workflows. The lock pins the reviewed implementation.
+    workflow = {
+      url = "git+ssh://git@github-dfirmed/Dfirmed/workflow?ref=main";
+      flake = false;
+    };
+
     # Private agent orchestrator (Rust/egui), fetched over SSH; flake.lock pins the rev
     git-issue-orchestrator = {
       url = "git+ssh://git@github-dfirmed/Dfirmed/git_issue_orchestrator";
