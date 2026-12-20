@@ -214,6 +214,20 @@ in {
     services.tailscale.extraSetFlags = ["--operator=${config.username}"];
     users.users.${config.username}.linger = lib.mkDefault true;
 
+    # A switch never restarts user services, so the user unit's restartTriggers
+    # alone would leave the server on the old policy and queue until a reboot.
+    systemd.services.t3code-restart = {
+      description = "Restart the T3 Code server when its policy or queue changes";
+      wantedBy = ["multi-user.target"];
+      restartTriggers = [policyFile queueFile];
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+      };
+      # Fails harmlessly at boot, before the user's service manager runs.
+      script = "${pkgs.systemd}/bin/systemctl --user -M ${config.username}@ try-restart t3code.service || true";
+    };
+
     systemd.user.services.t3code = {
       description = "T3 Code server";
       wantedBy = ["default.target"];
