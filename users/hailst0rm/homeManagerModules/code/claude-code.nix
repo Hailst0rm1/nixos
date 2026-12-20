@@ -131,8 +131,8 @@
   mattpocock-skills-repo = pkgs.fetchFromGitHub {
     owner = "mattpocock";
     repo = "skills";
-    rev = "349eb107553f051004ac8fb48323ba4e0e804193";
-    hash = "sha256-AdSZJFKVA7LC1TxjZKWIi0aZ9W40ix2ASPqNGZmC5XM=";
+    rev = "6634aff3416b6cd9cc6ac825ab68349096ff35eb";
+    hash = "sha256-4hKYMz0//J5qbnQK8kNRJ5Vf/4oVByDMbnRZwazRuGM=";
   };
 
   # humanlayer's show-me skill: explain the current topic in-chat with the
@@ -155,8 +155,8 @@
   humanizer-repo = pkgs.fetchFromGitHub {
     owner = "blader";
     repo = "humanizer";
-    rev = "a7d8ee075f06e624024beac0d4485b179a5e16ab";
-    hash = "sha256-68wIor6AOHc5s49HX4872VFlnTpNkgplGIlDMzSQqjg=";
+    rev = "772ddef05eaca885ea74a24eb3ff56c96a200a3b";
+    hash = "sha256-LkiE6+WiOdE63mXAQ8EtwQYUcwnTrd+umYNxEWCXtfU=";
   };
 
   # Plugin marketplaces, pinned by SHA like the skill repos above. A `github`
@@ -170,15 +170,15 @@
   impeccable-marketplace-repo = pkgs.fetchFromGitHub {
     owner = "pbakaus";
     repo = "impeccable";
-    rev = "28f5b646621cecfd9b632d0064ca1f1bd9cb5076";
-    hash = "sha256-fdaZAUqs7StIbM/UJJqmbQcqCBMnybB9pT8CqTc6OG0=";
+    rev = "ba1ff6f68a9f5ac8b0ef3275214765a0ec41a83f";
+    hash = "sha256-Y6SEk/GlT2cPLqr/1/P/8s51meS6mV4r4jmZVtyMnQs=";
   };
   # track-branch: main
   context-mode-marketplace-repo = pkgs.fetchFromGitHub {
     owner = "mksglu";
     repo = "context-mode";
-    rev = "3b0223d2fa37bfa21d1144201364c599ffc9549b";
-    hash = "sha256-E+U4+vPEcKTopEuac6UfotsB+Z/n4F4qhlGtr+zZIXM=";
+    rev = "4828c99570a183d6e07fb4920e71aeb6eecb040d";
+    hash = "sha256-/xpD9TgWb0v1fosK2ZR8LpCVcfsEeBbV5Fr0hqPxEr8=";
   };
   # track-branch: main
   obsidian-skills-marketplace-repo = pkgs.fetchFromGitHub {
@@ -239,8 +239,8 @@
   claude-mem-marketplace-repo = pkgs.fetchFromGitHub {
     owner = "thedotmack";
     repo = "claude-mem";
-    rev = "54fda4ae94f34cdcfc5eb392dc3efb5532a912ec";
-    hash = "sha256-XHyDolAHMA0Nnz+HuhAznhvQTls+eOGz/e8CpIjuR40=";
+    rev = "74cd9ba3a1598baa537645efed2b478cf3e9d6c1";
+    hash = "sha256-N0Rxf85w2E20eNwWD30GGcZe1YJz83ab+q0U0BFxovo=";
   };
   # track-branch: main
   token-optimizer-marketplace-repo = pkgs.fetchFromGitHub {
