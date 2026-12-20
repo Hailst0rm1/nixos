@@ -235,6 +235,15 @@
     rev = "db52e28f4d9ded852ab3942cea316258ae4ef346";
     hash = "sha256-S/R4kHTcIHBcG0TRX063C7ILXZZm0oMqunchPGg6ToU=";
   };
+  # Review jobs often run outside Claude's starting checkout. Use the plugin's
+  # per-job server so cleanup doesn't depend on SessionEnd finding that checkout.
+  codex-plugin-marketplace = pkgs.runCommand "codex-plugin-marketplace" {} ''
+    cp -r ${codex-plugin-marketplace-repo} "$out"
+    chmod -R u+w "$out"
+    substituteInPlace "$out/plugins/codex/scripts/lib/codex.mjs" \
+      --replace-fail 'client = await CodexAppServerClient.connect(cwd);' 'client = await CodexAppServerClient.connect(cwd, { disableBroker: true });' \
+      --replace-fail 'No shared Codex runtime is active yet. The first review or task command will start one on demand.' 'Each review or task starts its own Codex runtime.'
+  '';
   # track-branch: main
   claude-mem-marketplace-repo = pkgs.fetchFromGitHub {
     owner = "thedotmack";
@@ -275,7 +284,7 @@
       n8n-mcp-skills = n8n-skills-marketplace-repo;
     }
     // lib.optionalAttrs config.code.claude-code.codex.enable {
-      openai-codex = codex-plugin-marketplace-repo;
+      openai-codex = codex-plugin-marketplace;
     }
     // lib.optionalAttrs config.code.claude-code.claude-mem.enable {
       thedotmack = claude-mem-marketplace-repo;
@@ -1399,7 +1408,6 @@ in {
         autoCompactWindow = 250000;
         tui = "default"; # opt out of fullscreen renderer + its startup prompt
         effortLevel = "high"; # default reasoning effort; /effort overrides per-session
-        advisorModel = "fable"; # stronger model the main one consults; only attaches when it ranks >= the main model
         attribution = false; # no Co-Authored-By trailer, PR text or session link
         skipDangerousModePermissionPrompt = true;
         # When a safety classifier flags a request (most often cyber/bio), switch
