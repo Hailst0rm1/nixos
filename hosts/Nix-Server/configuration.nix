@@ -430,8 +430,7 @@
       connect = true; # phone push; link with `t3 connect link --publish-only`
       autoPull = true; # always on, so it pulls the synced checkouts for every machine
       issueQueue = {
-        # Off until you're ready to test; set true and rebuild Server to start it.
-        enable = false;
+        enable = true;
         # Most preferred first. Ids come from `t3 environment list` after linking.
         # Nix-Workstation: link it, then add it here.
         machines = [

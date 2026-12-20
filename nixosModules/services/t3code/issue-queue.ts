@@ -7,6 +7,7 @@ const { workflow, step, agent, title, subject, tags, skip, stop, every, issues, 
 const LABEL = "ready-for-agent";
 const NEEDS_YOU = "needs-you";
 const HOST_LABEL = "host:"; // `host:<machine>` pins an issue to that machine
+const OPEN_LIMIT = 500;
 const BUSY = new Set(["running", "waiting", "paused"]);
 
 const Prepared = Schema.Struct({
@@ -21,22 +22,28 @@ const Result = Schema.Struct({
   summary: Schema.String,
 });
 
-// Pure: the "#N" refs under "## Blocked by" in the triage comment, unless it says None.
+// Pure: the issues under "## Blocked by" in the triage comment, unless it says None.
+// "#N" and ".../issues/N" are this repo's issues; "owner/repo#N" is another repo's.
 function blockersOf(comments) {
   const comment = comments.find((c) => c.body.includes("## Blocked by"));
   if (!comment) return [];
   const section = comment.body.split("## Blocked by")[1].split(/\n## /)[0].trim();
-  return section.startsWith("None") ? [] : [...new Set(section.match(/#\d+/g) ?? [])];
+  if (section.startsWith("None")) return [];
+  const refs = [];
+  for (const m of section.matchAll(/([\w.-]+\/[\w.-]+)?#(\d+)|\/issues\/(\d+)/g))
+    refs.push(m[1] ? `${m[1]}#${m[2]}` : `#${m[2] ?? m[3]}`);
+  return [...new Set(refs)];
 }
 
 // Pure: why pre-flight would refuse the issue now, or null. Skipped issues stay
-// queued and are checked again each tick.
+// queued and are checked again each tick. `openKeys` is null when the open
+// issues are unknown; a blocker then counts as open, as does another repo's.
 function refusal(issue, detail, openKeys) {
   const labels = issue.labels.map((l) => l.name);
   if (labels.includes("needs-info")) return "needs-info";
   if (labels.includes("ready-for-human") && labels.includes("ui")) return "ready-for-human + ui";
   if (detail.linkedPullRequests.some((pr) => pr.state === "open")) return "has an open PR";
-  const open = blockersOf(detail.comments).filter((k) => openKeys.includes(k));
+  const open = blockersOf(detail.comments).filter((k) => openKeys === null || !k.startsWith("#") || openKeys.includes(k));
   return open.length > 0 ? `blocked by ${open.join(" ")}` : null;
 }
 
@@ -182,13 +189,14 @@ const issueQueue = workflow(
         { returns: Schema.Array(Issue) },
         issues.list({ project: queue.project, labels: [LABEL], limit: 100 }),
       );
-      // shortcut: a blocker older than the newest 100 open issues counts as closed; pre-flight still reports it.
       const open = yield* step.try(
         `open-${i}`,
         { returns: Schema.Array(Issue) },
-        issues.list({ project: queue.project, limit: 100 }),
+        issues.list({ project: queue.project, limit: OPEN_LIMIT }),
       );
-      openKeys[queue.project] = open.outcome === "done" ? open.value.map((o) => o.displayKey) : [];
+      // A failed or full list may miss an open blocker, so blockers then count as open.
+      openKeys[queue.project] =
+        open.outcome === "done" && open.value.length < OPEN_LIMIT ? open.value.map((o) => o.displayKey) : null;
       if (listed.outcome === "failed") failed.push(`${queue.project}: ${listed.reason}`);
       else
         for (const issue of listed.value)
