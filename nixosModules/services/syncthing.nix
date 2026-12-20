@@ -12,7 +12,10 @@
   otherDevices = lib.filterAttrs (name: dev: name != config.hostname && dev.id != placeholderId) cfg.devices;
   otherDeviceNames = lib.attrNames otherDevices;
 
-  foldersWithStignore = lib.filterAttrs (_: f: f.stignore != "") cfg.folders;
+  # Git's staging file is rewritten by every `git status`; synced, machines overwrite each other's.
+  stignoreText = f: lib.optionalString f.gitRepo "/.git/index*\n" + f.stignore;
+  foldersWithStignore = lib.filterAttrs (_: f: stignoreText f != "") cfg.folders;
+  foldersWithGit = lib.filterAttrs (_: f: f.gitRepo) cfg.folders;
   foldersWithEnsureDir = lib.filterAttrs (_: f: f.ensureDir) cfg.folders;
 
   folderIds = lib.attrNames cfg.folders;
@@ -222,6 +225,11 @@ in {
             default = "";
             description = "Contents of the .stignore file for this folder. Empty means no managed .stignore.";
           };
+          gitRepo = mkOption {
+            type = types.bool;
+            default = false;
+            description = "The folder is a git repo synced with its .git. Keeps .git/index per machine and resets it to HEAD whenever the branch moves.";
+          };
           rescanIntervalS = mkOption {
             type = types.nullOr types.ints.unsigned;
             default = null;
@@ -296,33 +304,65 @@ in {
     # Declarative .stignore files
     environment.etc = lib.mapAttrs' (id: folder:
       lib.nameValuePair "syncthing-stignore-${id}" {
-        text = folder.stignore;
+        text = stignoreText folder;
       })
     foldersWithStignore;
 
-    systemd.services = lib.mapAttrs' (id: folder:
-      lib.nameValuePair "syncthing-stignore-${id}" {
-        description = "Place .stignore for Syncthing folder '${id}'";
-        after = ["syncthing.service"];
-        # Re-run on switch whenever the rules change; the script itself never does.
-        restartTriggers = [folder.stignore];
+    systemd.services =
+      lib.mapAttrs' (id: folder:
+        lib.nameValuePair "syncthing-stignore-${id}" {
+          description = "Place .stignore for Syncthing folder '${id}'";
+          after = ["syncthing.service"];
+          # Re-run on switch whenever the rules change; the script itself never does.
+          restartTriggers = [(stignoreText folder)];
+          wantedBy = ["multi-user.target"];
+          serviceConfig = {
+            Type = "oneshot";
+            User = username;
+            Group = "users";
+            RemainAfterExit = true;
+          };
+          script = ''
+            target="${folder.path}/.stignore"
+            source="/etc/syncthing-stignore-${id}"
+            if [ ! -f "$target" ] || ! diff -q "$source" "$target" > /dev/null 2>&1; then
+              rm -f "$target"
+              cp "$source" "$target"
+              chmod 0644 "$target"
+            fi
+          '';
+        })
+      foldersWithStignore
+      // lib.mapAttrs' (id: folder:
+        lib.nameValuePair "syncthing-git-index-${id}" {
+          description = "Reset git staging to HEAD in Syncthing folder '${id}'";
+          path = [pkgs.git];
+          serviceConfig = {
+            Type = "oneshot";
+            User = username;
+            Group = "users";
+          };
+          script = ''
+            cd ${lib.escapeShellArg folder.path}
+            # Never touch a merge, rebase or git command in progress.
+            for f in .git/index.lock .git/MERGE_HEAD .git/CHERRY_PICK_HEAD .git/REVERT_HEAD .git/rebase-merge .git/rebase-apply; do
+              [ -e "$f" ] && exit 0
+            done
+            # The ref can arrive before the objects it names; retry until they land.
+            for _ in $(seq 40); do
+              git reset -q && exit 0
+              sleep 15
+            done
+            exit 1
+          '';
+        })
+      foldersWithGit;
+
+    systemd.paths = lib.mapAttrs' (id: folder:
+      lib.nameValuePair "syncthing-git-index-${id}" {
         wantedBy = ["multi-user.target"];
-        serviceConfig = {
-          Type = "oneshot";
-          User = username;
-          Group = "users";
-          RemainAfterExit = true;
-        };
-        script = ''
-          target="${folder.path}/.stignore"
-          source="/etc/syncthing-stignore-${id}"
-          if [ ! -f "$target" ] || ! diff -q "$source" "$target" > /dev/null 2>&1; then
-            rm -f "$target"
-            cp "$source" "$target"
-            chmod 0644 "$target"
-          fi
-        '';
+        pathConfig.PathChanged = ["${folder.path}/.git/refs/heads" "${folder.path}/.git/packed-refs"];
       })
-    foldersWithStignore;
+    foldersWithGit;
   };
 }

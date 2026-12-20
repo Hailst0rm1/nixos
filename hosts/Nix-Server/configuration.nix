@@ -473,6 +473,7 @@
     folders = {
       "nixos-config" = {
         label = "NixOS Config";
+        gitRepo = true;
         path = "/mnt/nas/NixOS";
         stignore = ''
           // Sync the tracked agent rules and skills; the rest of .claude stays per machine.

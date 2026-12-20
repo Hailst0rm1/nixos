@@ -65,6 +65,7 @@ in {
     folders = {
       "nixos-config" = {
         label = "NixOS Config";
+        gitRepo = true;
         path = "/home/hailst0rm/.nixos";
         stignore = ''
           // Sync the tracked agent rules and skills; the rest of .claude stays per machine.
