@@ -1,4 +1,8 @@
-{lib, ...}: {
+{
+  lib,
+  pkgs,
+  ...
+}: {
   imports = [./default.nix];
 
   # Override only what's different from default
@@ -21,17 +25,14 @@
     aws-cvpn-wrapper.enable = false;
   };
 
-  # This host's network blocks outbound port 22, so reach GitHub's SSH
-  # endpoint over 443 (ssh.github.com serves the same host keys). Merges
-  # with the github.com block in homeManagerModules/terminal/ssh.nix.
-  programs.ssh.settings."github.com" = {
-    HostName = "ssh.github.com";
-    Port = 443;
-  };
-  # Same for the Dfirmed account; mkForce beats the github.com HostName
-  # the ssh.nix alias sets.
-  programs.ssh.settings."github-dfirmed" = {
-    HostName = lib.mkForce "ssh.github.com";
-    Port = 443;
+  # This host's network blocks outbound port 22, so tunnel GitHub's SSH over
+  # 443 (ssh.github.com serves the same host keys). A proxy, not HostName:
+  # T3 groups checkouts by the HostName `ssh -G` reports, and ssh.github.com
+  # would split this machine's checkouts from the other machines'.
+  programs.ssh.settings = let
+    viaPort443 = "${pkgs.netcat-openbsd}/bin/nc ssh.github.com 443";
+  in {
+    "github.com".ProxyCommand = viaPort443;
+    "github-dfirmed".ProxyCommand = viaPort443;
   };
 }
