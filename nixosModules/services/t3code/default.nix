@@ -25,7 +25,11 @@
       lib.mapAttrs (_: default) cfg.settings
       // lib.mapAttrs (_: lock) cfg.lockedSettings
       // {
-        workflowsEnabled = lock cfg.issueQueue.enable;
+        # On where the queue runs, but left switchable: Settings > Labs > Workflows pauses it.
+        workflowsEnabled =
+          if cfg.issueQueue.enable
+          then default true
+          else lock false;
         # Shared checkouts are Syncthing-synced: two machines pulling at once
         # write conflicting .git files, so one machine pulls for all.
         defaultAutoPull = lock cfg.autoPull;
