@@ -65,10 +65,13 @@ function assign(candidates, free) {
 
 const environmentOf = (name) => MACHINES.find((m) => m.name === name)?.environment ?? null;
 
-const issueRun = workflow(
+// Version 2 stays until its runs end: T3 replays a live run against its own version.
+// Version 3 keeps each agent step in the folder it is given.
+const issueRunVersion = (version, workspace) =>
+  workflow(
   "issue-run",
   {
-    version: 2,
+    version,
     payload: Schema.Struct({ issue: Issue, project: Schema.String, machine: Schema.String }),
     asks: { [NEEDS_YOU]: "Issue run needs you" },
     // Hand the freed machine to the next issue now, not at the next tick.
@@ -93,6 +96,9 @@ const issueRun = workflow(
       project,
       ...where,
       title: `${issue.displayKey} pre-flight`,
+      // A machine whose new threads default to a new worktree would otherwise
+      // give each step its own copy, away from the issue's worktree.
+      ...workspace,
       runtimeMode: RUNTIME_MODE,
       model: MODEL,
       timeout: "1 hour",
@@ -117,6 +123,7 @@ const issueRun = workflow(
       project: prep.value.worktree,
       ...where,
       title: `${issue.displayKey} ${issue.title}`,
+      ...workspace,
       runtimeMode: RUNTIME_MODE,
       model: MODEL,
       timeout: "8 hours",
@@ -162,6 +169,8 @@ const issueRun = workflow(
     return run.value;
   }),
 );
+const issueRunV2 = issueRunVersion(2, {});
+const issueRun = issueRunVersion(3, { workspace: { type: "root" } });
 
 const reachable = () =>
   Effect.tryPromise(
@@ -209,7 +218,7 @@ const issueQueue = workflow(
       { returns: Schema.Array(Schema.String) },
       Effect.gen(function* () {
         const online = yield* reachable();
-        const all = yield* runs({ workflow: issueRun, limit: 500 });
+        const all = yield* runs({ workflow: "issue-run", limit: 500 }) // by name: every version;
         const busy = new Set(all.filter((r) => BUSY.has(r.status)).flatMap((r) => r.tags));
         const free = MACHINES.filter(
           (m) => !busy.has(`machine:${m.name}`) && (m.environment === null || online.includes(m.environment)),
