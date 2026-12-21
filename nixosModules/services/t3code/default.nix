@@ -26,9 +26,9 @@
       lib.mapAttrs (_: default) cfg.settings
       // lib.mapAttrs (_: lock) cfg.lockedSettings
       // {
-        # On where the queue runs, but left switchable: Settings > Labs > Workflows pauses it.
+        # On where the queue or triage runs, but left switchable: Settings > Labs > Workflows pauses both.
         workflowsEnabled =
-          if cfg.issueQueue.enable
+          if cfg.issueQueue.enable || cfg.issueTriage.enable
           then default true
           else lock false;
         # Shared checkouts are Syncthing-synced: two machines pulling at once
@@ -64,6 +64,23 @@
     ${builtins.readFile "${inputs.workflow}/templates/t3/workflows/issue-queue.ts"}
   '';
 
+  triageFile = pkgs.writeText "issue-triage.ts" ''
+    const PROJECTS = ${builtins.toJSON cfg.issueTriage.projects};
+    const RUNTIME_MODE = ${builtins.toJSON cfg.issueTriage.runtimeMode};
+    const MODEL = ${builtins.toJSON cfg.issueTriage.model};
+    const POLL_INTERVAL = ${builtins.toJSON cfg.issueTriage.pollInterval};
+    const QUIET_MINUTES = ${builtins.toJSON cfg.issueTriage.quietMinutes};
+    ${builtins.readFile "${inputs.workflow}/templates/t3/workflows/issue-triage.ts"}
+  '';
+
+  restartTriggers = [policyFile queueFile] ++ lib.optional cfg.issueTriage.enable triageFile;
+
+  # The workflows list issues only for projects the server knows.
+  workflowProjects = lib.unique (
+    lib.optionals cfg.issueQueue.enable (map (q: q.project) cfg.issueQueue.projects)
+    ++ lib.optionals cfg.issueTriage.enable cfg.issueTriage.projects
+  );
+
   # Listen on localhost only; Tailscale Serve publishes it as
   # https://<host>.<tailnet>.ts.net, so nothing plain-HTTP faces the network.
   # Waits for tailscaled, since Serve needs it up.
@@ -86,7 +103,7 @@
 
   # Retries while the server starts up; "already exists" counts as done.
   registerProjects = pkgs.writeShellScript "t3code-register-projects" ''
-    for p in ${lib.escapeShellArgs (map (q: q.project) cfg.issueQueue.projects)}; do
+    for p in ${lib.escapeShellArgs workflowProjects}; do
       for _ in $(seq 20); do
         out=$(${t3} project add "$p" 2>&1) && break
         case "$out" in *ProjectAlreadyExists*) break ;; esac
@@ -183,6 +200,38 @@ in {
         description = "Machines that run queued issues, one at a time each. A machine that is offline is skipped.";
       };
     };
+    issueTriage = {
+      enable = lib.mkEnableOption "the issue-triage workflow: an agent on this machine labels issues nobody has triaged, one at a time. Enable on the master host only";
+      pollInterval = lib.mkOption {
+        type = lib.types.nonEmptyStr;
+        default = "15 minutes";
+        description = "How often T3 checks for untriaged issues. The check itself uses no agent.";
+      };
+      quietMinutes = lib.mkOption {
+        type = lib.types.ints.unsigned;
+        default = 30;
+        description = "Minutes an issue must go unchanged before it is triaged, so one still being written is left alone.";
+      };
+      runtimeMode = lib.mkOption {
+        type = lib.types.enum ["full-access" "auto" "auto-accept-edits" "approval-required"];
+        default = "full-access";
+        description = "Permission mode of triage threads. Below full-access an unattended run can stall on an approval prompt.";
+      };
+      model = lib.mkOption {
+        type = lib.types.attrsOf lib.types.str;
+        default = {
+          instanceId = "claudeAgent";
+          model = "claude-sonnet-5-5";
+        };
+        description = "Agent that triages each issue: a provider instance id and one of its model slugs (`t3 thread start --help`).";
+      };
+      projects = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = map (q: q.project) cfg.issueQueue.projects;
+        defaultText = lib.literalExpression "the projects in issueQueue.projects";
+        description = "Absolute paths of the repositories to triage, each checked out on this machine.";
+      };
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -195,6 +244,7 @@ in {
     environment.systemPackages = [cfg.package];
     environment.etc."t3code/policy.json".source = policyFile;
     environment.etc."t3code/workflows/issue-queue.ts" = lib.mkIf cfg.issueQueue.enable {source = queueFile;};
+    environment.etc."t3code/workflows/issue-triage.ts" = lib.mkIf cfg.issueTriage.enable {source = triageFile;};
 
     # Start at boot without a login, so the master can reach this machine.
     # T3's browser downloads a prebuilt headless Chromium; nix-ld gives it the
@@ -228,9 +278,9 @@ in {
     # A switch never restarts user services, so the user unit's restartTriggers
     # alone would leave the server on the old policy and queue until a reboot.
     systemd.services.t3code-restart = {
-      description = "Restart the T3 Code server when its policy or queue changes";
+      description = "Restart the T3 Code server when its policy or workflows change";
       wantedBy = ["multi-user.target"];
-      restartTriggers = [policyFile queueFile];
+      inherit restartTriggers;
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
@@ -245,7 +295,7 @@ in {
       wants = ["network-online.target"];
       after = ["network-online.target"];
       unitConfig.ConditionUser = config.username;
-      restartTriggers = [policyFile queueFile];
+      inherit restartTriggers;
       environment = {
         # The agents' CLIs (claude, codex, gh, git) live in the Home Manager profile.
         PATH = lib.mkForce "/etc/profiles/per-user/${config.username}/bin:/run/wrappers/bin:/run/current-system/sw/bin";
@@ -256,8 +306,7 @@ in {
         ExecStart = serve;
         Restart = "on-failure";
         RestartSec = 10;
-        # The queue lists issues only for projects the server knows.
-        ExecStartPost = lib.mkIf (cfg.issueQueue.enable && cfg.issueQueue.projects != []) "-${registerProjects}";
+        ExecStartPost = lib.mkIf (workflowProjects != []) "-${registerProjects}";
       };
     };
   };

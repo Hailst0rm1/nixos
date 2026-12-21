@@ -1335,11 +1335,11 @@
     "workflow": {
       "flake": false,
       "locked": {
-        "lastModified": 1797801795,
-        "narHash": "sha256-N0f9Ej9CjAwHCkrfVltR5pqna67vkOS/KV5g+DfjKH8=",
+        "lastModified": 1797854269,
+        "narHash": "sha256-+o6smDJF0RknD5p7HTJer7gSdeN4Lb179C0imBd8qGc=",
         "ref": "main",
-        "rev": "3ae2c81aec7607f1ec0aa3de274c1427a4c0a5e0",
-        "revCount": 458,
+        "rev": "abb9e1b7d5c97bd451b5712bbebf6e311f2ceebf",
+        "revCount": 461,
         "type": "git",
         "url": "ssh://git@github-dfirmed/Dfirmed/workflow"
       },

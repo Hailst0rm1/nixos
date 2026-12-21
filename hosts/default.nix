@@ -192,7 +192,8 @@
     proton-bridge.enable = lib.mkDefault false;
     # T3 Code: web UI for coding agents. Every agent host runs a server; the
     # master (issueQueue.enable) runs the ready-for-agent queue and hands
-    # issues to the others over linked environments.
+    # issues to the others over linked environments; issueTriage.enable has it
+    # label untriaged issues itself.
     t3code = {
       enable = lib.mkDefault false;
       port = lib.mkDefault 3773;
@@ -210,6 +211,17 @@
         };
         projects = lib.mkDefault [];
         machines = lib.mkDefault [{name = "master";}]; # most preferred first
+      };
+      issueTriage = {
+        enable = lib.mkDefault false;
+        pollInterval = lib.mkDefault "15 minutes";
+        quietMinutes = lib.mkDefault 30;
+        runtimeMode = lib.mkDefault "full-access";
+        model = lib.mkDefault {
+          instanceId = "claudeAgent";
+          model = "claude-sonnet-5-5";
+        };
+        # projects: defaults to the queue's
       };
     };
 

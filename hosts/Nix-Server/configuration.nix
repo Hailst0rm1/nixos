@@ -456,6 +456,7 @@
           }
         ];
       };
+      issueTriage.enable = true; # same projects as the queue
     };
     nas = {
       enable = true;
