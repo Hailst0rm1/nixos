@@ -444,9 +444,14 @@
           }
           {name = "server";} # this machine
         ];
+        # Projects share the machines: one issue per machine in total, oldest first.
         projects = [
           {
             project = "/home/hailst0rm/Code/Helios";
+            machines = ["tower" "laptop"];
+          }
+          {
+            project = "/home/hailst0rm/Code/workflow";
             machines = ["tower" "laptop"];
           }
         ];
