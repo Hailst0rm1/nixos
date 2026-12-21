@@ -177,8 +177,8 @@
   context-mode-marketplace-repo = pkgs.fetchFromGitHub {
     owner = "mksglu";
     repo = "context-mode";
-    rev = "4828c99570a183d6e07fb4920e71aeb6eecb040d";
-    hash = "sha256-/xpD9TgWb0v1fosK2ZR8LpCVcfsEeBbV5Fr0hqPxEr8=";
+    rev = "0d3ca986ffbbc2fba04f517b41be07824a40d7a6";
+    hash = "sha256-sHsni55qV4P3SRzlWHX62TH9I84bQ2Yc21e7kjw/PAk=";
   };
   # track-branch: main
   obsidian-skills-marketplace-repo = pkgs.fetchFromGitHub {
@@ -239,8 +239,8 @@
   claude-mem-marketplace-repo = pkgs.fetchFromGitHub {
     owner = "thedotmack";
     repo = "claude-mem";
-    rev = "74cd9ba3a1598baa537645efed2b478cf3e9d6c1";
-    hash = "sha256-N0Rxf85w2E20eNwWD30GGcZe1YJz83ab+q0U0BFxovo=";
+    rev = "72eed313d8d19e7e24400f41cd88c809cc83dd6d";
+    hash = "sha256-0l9i97xbsaWBETzII6iJCgsSQgKcivNIJXFSM5XlkiM=";
   };
   # track-branch: main
   token-optimizer-marketplace-repo = pkgs.fetchFromGitHub {
