@@ -454,6 +454,10 @@
             project = "/home/hailst0rm/Code/workflow";
             machines = ["tower" "laptop"];
           }
+          {
+            project = "/home/hailst0rm/Code/styleguide";
+            machines = ["tower" "laptop"];
+          }
         ];
       };
       issueTriage.enable = true; # same projects as the queue
