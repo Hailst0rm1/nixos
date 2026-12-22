@@ -207,7 +207,7 @@
         runtimeMode = lib.mkDefault "full-access";
         model = lib.mkDefault {
           instanceId = "claudeAgent";
-          model = "claude-sonnet-5-5";
+          model = "claude-sonnet-5-6";
         };
         projects = lib.mkDefault [];
         machines = lib.mkDefault [{name = "master";}]; # most preferred first
@@ -219,7 +219,7 @@
         runtimeMode = lib.mkDefault "full-access";
         model = lib.mkDefault {
           instanceId = "claudeAgent";
-          model = "claude-sonnet-5-5";
+          model = "claude-sonnet-5-6";
         };
         # projects: defaults to the queue's
       };

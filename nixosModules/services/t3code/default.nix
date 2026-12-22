@@ -161,7 +161,7 @@ in {
         type = lib.types.attrsOf lib.types.str;
         default = {
           instanceId = "claudeAgent";
-          model = "claude-sonnet-5-5";
+          model = "claude-sonnet-5-6";
         };
         description = "Agent that runs each issue: a provider instance id and one of its model slugs (`t3 thread start --help`).";
       };
@@ -221,7 +221,7 @@ in {
         type = lib.types.attrsOf lib.types.str;
         default = {
           instanceId = "claudeAgent";
-          model = "claude-sonnet-5-5";
+          model = "claude-sonnet-5-6";
         };
         description = "Agent that triages each issue: a provider instance id and one of its model slugs (`t3 thread start --help`).";
       };

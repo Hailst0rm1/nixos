@@ -216,6 +216,20 @@ Commands (for reference when explicitly invoked):
 - Whole-system build-test: `nixos-rebuild build --flake .#<hostname>`
 - Activation: `nh os switch` or `sudo nixos-rebuild switch --flake .#<hostname>`
 
+## Where to work
+
+Edit the main checkout on `master`:
+
+- **On Nix-Server: `/mnt/nas/NixOS`.** Never edit `~/.nixos` there. It is a
+  local build copy, and each rebuild overwrites it from the NAS
+  (`rsync --delete`), so edits made in it are lost.
+- **On every other host: `~/.nixos`.**
+
+Never create or work in a branch or worktree unless the user says so. If your
+session starts in a worktree, make the edits in the main checkout instead. Leave
+them uncommitted: the user's rebuild script commits and pushes them after a
+successful switch.
+
 ## Commits
 
 Follow the existing convention: `<Hostname>: description (Generation N built on YYYY-MM-DD)`
