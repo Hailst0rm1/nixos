@@ -131,8 +131,8 @@
   mattpocock-skills-repo = pkgs.fetchFromGitHub {
     owner = "mattpocock";
     repo = "skills";
-    rev = "6634aff3416b6cd9cc6ac825ab68349096ff35eb";
-    hash = "sha256-4hKYMz0//J5qbnQK8kNRJ5Vf/4oVByDMbnRZwazRuGM=";
+    rev = "688f28b1fffc493a91d0d92f4a41ec1a8a853194";
+    hash = "sha256-UxnLdzz4tYBNmHkEO561veiUpxpR4iMlgHQL5dLLuTw=";
   };
 
   # humanlayer's show-me skill: explain the current topic in-chat with the
@@ -170,15 +170,15 @@
   impeccable-marketplace-repo = pkgs.fetchFromGitHub {
     owner = "pbakaus";
     repo = "impeccable";
-    rev = "e5dff61ece40654c2c8e7eb0b8149eab3c3b25f7";
-    hash = "sha256-k4Egph0K7QYv5QN1nti1qLzTMmZ968Md3Dw3JbY0QJs=";
+    rev = "a6ee310ec2cd7dd51334d47a111dd25fc38ecdef";
+    hash = "sha256-HzpY/kxVC9ibpN01D1XIcLcpTbLNIZ8JG9Go00nyDyw=";
   };
   # track-branch: main
   context-mode-marketplace-repo = pkgs.fetchFromGitHub {
     owner = "mksglu";
     repo = "context-mode";
-    rev = "a5ad4c507cd70da545193434b47b007debfb1943";
-    hash = "sha256-dpHbGW7pVYWAf+iTVCbIC2Tb9U9ftQcGBp/8BsvKl6A=";
+    rev = "f137464199cc00418203e17f6d935fe6c382be7d";
+    hash = "sha256-6hW0zMJcYPQyljRmkOzzlCxSG0TN6hdHtAzObo6Nk4A=";
   };
   # track-branch: main
   obsidian-skills-marketplace-repo = pkgs.fetchFromGitHub {
@@ -248,15 +248,15 @@
   claude-mem-marketplace-repo = pkgs.fetchFromGitHub {
     owner = "thedotmack";
     repo = "claude-mem";
-    rev = "3156dda64ba846bd75bb6b11da2da65675923631";
-    hash = "sha256-kiDYrGRsxHh5iiknaDybm/Hk6FVXUGmoPmlGYlMJ2qA=";
+    rev = "38d6f3ba895859e4a61b8f43188cbd76bab8523b";
+    hash = "sha256-ZtOqltOtMItaPCiKVpA7DaSL38dsYRuAAYSvQpGzQAI=";
   };
   # track-branch: main
   token-optimizer-marketplace-repo = pkgs.fetchFromGitHub {
     owner = "alexgreensh";
     repo = "token-optimizer";
-    rev = "356c23e4bc0ee90a4024466579c8efb8666c4254";
-    hash = "sha256-WPoV++Z9vnXL5MeApUxzrBHAsELPe2JmAk4GqF6K8d4=";
+    rev = "8ec425f39ed69a6ff1ce2cb53efe5b2083a41d28";
+    hash = "sha256-ssEqTS9pmeSfmRTZ2N6VXRCJUJuuH1LgsDTIxUbT7UE=";
   };
 
   # Keyed by the `name` in each tree's .claude-plugin/marketplace.json, which is
