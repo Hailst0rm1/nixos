@@ -94,24 +94,13 @@ in {
         "code" = {
           label = "Code Projects";
           path = "/home/hailst0rm/Code";
+          # Git state stays per host: Syncthing copies .git file by file, so a host can
+          # get refs or packs without the objects or indexes they need, which breaks
+          # every fetch. Commits move between hosts through GitHub instead.
           # Worktrees reach other hosts as pushed branches; syncing them is redundant.
-          # Worktree metadata stays per-host too: a `git worktree prune` on a host
-          # without the worktree would otherwise sync back and orphan the live one.
           stignore = ''
             /*-worktrees
-            /*/.git/worktrees
-            // Per-machine git state: reflogs, fetch results and T3's restore
-            // points. A restore point can arrive before the data it names,
-            // which breaks every fetch on the receiving machine.
-            /*/.git/logs
-            /*/.git/refs/t3
-            /*/.git/FETCH_HEAD
-            /*/.git/ORIG_HEAD
-            /*/.git/COMMIT_EDITMSG
-            /*/.git/gk
-            /*/.git/*.log
-            /*/.git/claude-skill-updates
-            /*/.git/*-hook-head
+            /*/.git
             // Build output, caches and dev databases each machine makes itself.
             /*/target
             node_modules

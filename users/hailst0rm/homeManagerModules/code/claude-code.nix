@@ -1400,7 +1400,7 @@ in {
       # Additional settings
       settings = {
         showThinkingSummaries = true;
-        cleanupPeriodDays = 14;
+        cleanupPeriodDays = 62;
         # Compact at 250K instead of letting a 1M-window session run on: past
         # that the model degrades and every turn re-reads the whole context.
         # A settings key rather than CLAUDE_CODE_AUTO_COMPACT_WINDOW, which
