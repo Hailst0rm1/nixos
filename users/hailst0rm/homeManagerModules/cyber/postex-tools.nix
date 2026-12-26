@@ -197,10 +197,10 @@
 
   adPEAS = pkgs.stdenv.mkDerivation {
     pname = "adPEAS";
-    version = "v2.16.0";
+    version = "v2.16.2";
     src = pkgs.fetchurl {
-      url = "https://github.com/61106960/adPEAS/raw/refs/tags/v2.16.0/adPEAS_obf.ps1";
-      sha256 = "sha256-NAx08pNpBIEVgEvfgJezCxPSicNhElt+4nse65xh6KU=";
+      url = "https://github.com/61106960/adPEAS/raw/refs/tags/v2.16.2/adPEAS_obf.ps1";
+      sha256 = "sha256-TilI9anfc7n+JvwIpYuqf6mBeIDOvMkZx+pFiQzmTq4=";
     };
     phases = ["installPhase"];
     installPhase = ''
