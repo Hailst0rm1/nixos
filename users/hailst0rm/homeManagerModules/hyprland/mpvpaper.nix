@@ -83,6 +83,8 @@ in {
         ExecStart = "${mpvpaperScript}/bin/mpvpaper-wallpaper";
         Restart = "on-failure";
         RestartSec = "10s";
+        # shortcut: daily restart caps a libmpv <= 0.41.0 leak (~1.3 GB/day, GhostNaN/mpvpaper#127), drop once nixpkgs ships a fixed mpv
+        RuntimeMaxSec = "1d";
       };
       Install = {
         WantedBy = ["graphical-session.target"];

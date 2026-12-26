@@ -2,23 +2,6 @@
 
 Project-specific rules for this NixOS configuration repository.
 
-## Repository Architecture
-
-```
-flake.nix          Entry point (inputs + mkSystem calls)
-lib/generators.nix mkSystem builder function
-hosts/             Per-host NixOS configs (configuration.nix + hardware-configuration.nix)
-hosts/default.nix  Shared defaults for ALL hosts (lib.mkDefault values)
-nixosModules/      System-level modules (auto-imported, DO NOT add manual imports)
-users/<user>/homeManagerModules/  HM modules (auto-imported, DO NOT add manual imports)
-users/<user>/hosts/default.nix   HM defaults (lib.mkDefault values)
-users/<user>/hosts/<host>.nix    Per-host HM overrides
-pkgs/              Custom package derivations (pkgs/<name>/package.nix)
-overlays/          Auto-loaded overlays (overlays/<name>.nix)
-disko/             Declarative disk partitioning configs
-secrets/           sops-nix encrypted YAML files
-```
-
 ## How mkSystem Works
 
 `lib/generators.nix` defines `mkSystem { hostname; username; }` which:
@@ -72,7 +55,7 @@ This keeps `default.nix` as the single browseable surface for "what can I toggle
 
 ## Package Channels
 
-- `pkgs` — stable (nixos-25.11), use for system-critical packages
+- `pkgs` — stable (nixos-26.05), use for system-critical packages
 - `pkgs-unstable` — latest, use when you need newer versions
 - Both share the same overlays
 
@@ -188,12 +171,6 @@ trip is cheaper.
 5. Create `users/<user>/hosts/<hostname>.nix` importing `./default.nix` with overrides
 6. Create disko config in `disko/` if needed
 
-## MCP Server
-
-The `nix` MCP tool searches packages, options, and docs across NixOS, Home Manager, nix-darwin, nixvim, FlakeHub, NixHub, wiki, and nix.dev. Use it instead of guessing package names or option paths.
-
-The `nix_versions` MCP tool shows which nixpkgs commit shipped a specific package version.
-
 ## Formatting & Validation
 
 - Format: `alejandra`
@@ -247,6 +224,3 @@ Default canonical vocabulary (`needs-triage`, `needs-info`, `ready-for-agent`, `
 ### Domain docs
 
 Single-context — `CONTEXT.md` + `docs/adr/` at the repo root (created lazily by `/grill-with-docs`). See `docs/agents/domain.md`.
-
-# currentDate
-Today's date is 2026-05-10.
