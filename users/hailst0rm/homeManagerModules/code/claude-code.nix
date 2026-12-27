@@ -170,15 +170,15 @@
   impeccable-marketplace-repo = pkgs.fetchFromGitHub {
     owner = "pbakaus";
     repo = "impeccable";
-    rev = "db524262c0fb5816e768eb54929d5ff7bcd0b143";
-    hash = "sha256-a6+hSO3dRbtx3jmFV+CP/boIdz+RdECIo8iFFDHeE2E=";
+    rev = "6e7765487e0753ba4ac7fd9cd8af6b6086e7d78a";
+    hash = "sha256-kaXHHQhNY+sjY7zd1jr5K4vbVfBweJr0jWoxCz0tzpI=";
   };
   # track-branch: main
   context-mode-marketplace-repo = pkgs.fetchFromGitHub {
     owner = "mksglu";
     repo = "context-mode";
-    rev = "db51100989884551ccb3e00546c9faea9ee7362e";
-    hash = "sha256-eA9rYVA3Ul62CHYNyo807L4TtsheOOkw7sHdBn6yLJM=";
+    rev = "843e6c26a0383e6ab9fb9db814d429a20128c60b";
+    hash = "sha256-GzXI9IhtSWo/BW7P0TXlNzK/vrRBxq6GW00PJfdMw9Y=";
   };
   # track-branch: main
   obsidian-skills-marketplace-repo = pkgs.fetchFromGitHub {
@@ -248,8 +248,8 @@
   claude-mem-marketplace-repo = pkgs.fetchFromGitHub {
     owner = "thedotmack";
     repo = "claude-mem";
-    rev = "cb3c328cfd3f3891e07ae63e42948b238bb20c09";
-    hash = "sha256-LLYZUmJp20aQh95pBqnQZLTwrg1RjEcBSsyT5qF/xgA=";
+    rev = "cceeb3807dc46d51f3412b8eef3b855a27d594d1";
+    hash = "sha256-yUYxwb9U6CWCNfJjBWfPAXk/2s2lA2CIbbOnjFqfZGg=";
   };
   # track-branch: main
   token-optimizer-marketplace-repo = pkgs.fetchFromGitHub {
