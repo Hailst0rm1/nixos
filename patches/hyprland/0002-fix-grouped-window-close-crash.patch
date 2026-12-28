@@ -1,5 +1,14 @@
 --- a/src/desktop/view/Window.cpp
 +++ b/src/desktop/view/Window.cpp
+@@ -478,7 +478,7 @@
+     m_wlSurface->resource()->breadthfirst(
+         [PMONITOR](SP<CWLSurfaceResource> s, const Vector2D& offset, void* d) {
+             const auto PSURFACE = CWLSurface::fromResource(s);
+-            if (PSURFACE && PSURFACE->m_lastScaleFloat == PMONITOR->m_scale)
++            if (!PSURFACE || PSURFACE->m_lastScaleFloat == PMONITOR->m_scale)
+                 return;
+ 
+             PROTO::fractional->sendScale(s, PMONITOR->m_scale);
 @@ -2387,7 +2387,7 @@
          PWORKSPACE->m_hasFullscreenWindow = false;
  
