@@ -131,8 +131,8 @@
   mattpocock-skills-repo = pkgs.fetchFromGitHub {
     owner = "mattpocock";
     repo = "skills";
-    rev = "a4351dd7ce7ab86cc94a183efb05abaccbae2470";
-    hash = "sha256-eypp4zpMWzfbE2vC3VZoNG/eOM4QcpPye50PMTPE6L4=";
+    rev = "558baad362af1352fb24c7998d758ba15ed8d581";
+    hash = "sha256-pMzH5b/Cli220SwAfGRBClUT2EsShgoivC1O+0XPbrA=";
   };
 
   # humanlayer's show-me skill: explain the current topic in-chat with the
@@ -155,8 +155,8 @@
   humanizer-repo = pkgs.fetchFromGitHub {
     owner = "blader";
     repo = "humanizer";
-    rev = "772ddef05eaca885ea74a24eb3ff56c96a200a3b";
-    hash = "sha256-LkiE6+WiOdE63mXAQ8EtwQYUcwnTrd+umYNxEWCXtfU=";
+    rev = "4440bf266fc1958ed52729e830c0c9139f6dbfc3";
+    hash = "sha256-LpWp6FOJUa8Kj/itqktPqokd8Srv22St9H2rYfKFBcE=";
   };
 
   # Plugin marketplaces, pinned by SHA like the skill repos above. A `github`
@@ -170,15 +170,15 @@
   impeccable-marketplace-repo = pkgs.fetchFromGitHub {
     owner = "pbakaus";
     repo = "impeccable";
-    rev = "4216d6b1d942f86182a098b63badabaff4019138";
-    hash = "sha256-vcuNdfa1LUxeIxDSZ4L30siGNO8/BdQeZmBXn+0968w=";
+    rev = "98b3a9d307d5e2477bac5fba66b557c8728bf3ad";
+    hash = "sha256-yPFhQknGyDadS7vQyE8uGXYZaAZ5g0kE5+4JLQd7nv0=";
   };
   # track-branch: main
   context-mode-marketplace-repo = pkgs.fetchFromGitHub {
     owner = "mksglu";
     repo = "context-mode";
-    rev = "7477d88f8c48c28bf9e672254bc431e60c1d8717";
-    hash = "sha256-ijzZzghv1Two8s6Dt+yrZ/h7DfAb8AyFTvxceK2VjDA=";
+    rev = "44ac988b4c5c1ace3f95e516fbde52cb859a994f";
+    hash = "sha256-uSGnUpUP7Re6Es3wJ9+WinNhT/BA2b/K/eEqCv6n7QM=";
   };
   # track-branch: main
   obsidian-skills-marketplace-repo = pkgs.fetchFromGitHub {
@@ -191,8 +191,8 @@
   marketingskills-marketplace-repo = pkgs.fetchFromGitHub {
     owner = "coreyhaines31";
     repo = "marketingskills";
-    rev = "52e78c716af775e50b80f72025413872aa0b09b5";
-    hash = "sha256-BRvCSVklxa6rcq8IwlAZpbAPdPUCBP292KlNfepitaU=";
+    rev = "47035bbd89c1b472dc54c011189d234d68e9c234";
+    hash = "sha256-8ax5RBNT+GcfwDc06kQHnDsYdDQTPM0fPEWsgLwaysE=";
   };
   # track-branch: main
   visual-explainer-marketplace-repo = pkgs.fetchFromGitHub {
@@ -248,15 +248,15 @@
   claude-mem-marketplace-repo = pkgs.fetchFromGitHub {
     owner = "thedotmack";
     repo = "claude-mem";
-    rev = "7ffc0abd6b9fb8bd1de0b9ad67a204e222d05a4a";
-    hash = "sha256-4ZI+YzQA9a3nh57lpv27DmBOZFy1NatXF5CQN36dA1Y=";
+    rev = "f1af05a996fc4c4fc515ffe9339bf2269e67c813";
+    hash = "sha256-OBNn54PJoSwZxFuOw/p8bHfqWFS4IR8+eWYI0NTVayE=";
   };
   # track-branch: main
   token-optimizer-marketplace-repo = pkgs.fetchFromGitHub {
     owner = "alexgreensh";
     repo = "token-optimizer";
-    rev = "201e8ab6c545a3d83bb42ff7f8490c73c5627fb7";
-    hash = "sha256-zeqPopnYId3S7i87KSWUvme1SOhempCSelpJJM9K6SU=";
+    rev = "90d67d36773a48fa304f7159c33c32f4b9f3a1c3";
+    hash = "sha256-ZhJBkSx3oadawC7zJm95LQjovW6/U14WLM9vrHyow0U=";
   };
 
   # Keyed by the `name` in each tree's .claude-plugin/marketplace.json, which is
