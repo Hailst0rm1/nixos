@@ -18,16 +18,16 @@
 in
   buildNpmPackage rec {
     pname = "codeburn";
-    version = "0.9.29";
+    version = "0.10.1";
 
     src = fetchFromGitHub {
       owner = "getagentseal";
       repo = "codeburn";
       rev = "v${version}";
-      hash = "sha256-ErRuibxE+n7yxTdcJ/6KiGOhV83s1CcH9P33nJI5/Uw=";
+      hash = "sha256-1/AWfMY9MFU2exBpcWOrfylrpsLSelUz3A2LLsQcCkM=";
     };
 
-    npmDepsHash = "sha256-6wpzlGENp8TDGUB0xVBSgJ6+pemN/4S1wokC1yg035Y=";
+    npmDepsHash = "sha256-bbpqMiBeI2GbilBJA7E31AKuW8gpXpgS7O++/eO2QSY=";
 
     # `dash/` is a separate Vite app with its own lockfile, built into
     # dist/dash and served by `codeburn web`. Vendor it so the sandbox never
@@ -35,15 +35,25 @@ in
     dashNpmDeps = fetchNpmDeps {
       name = "codeburn-dash-npm-deps";
       src = "${src}/dash";
-      hash = "sha256-tzD8NjeLMEyCrjXnfHY1RAPJP4r1sWr/YU0wH1iU1EA=";
+      hash = "sha256-X3gCMw4bxHpfv5zNmZmWAcpiiTViBWjd8OFUHRNbnPY=";
+    };
+
+    # `recap/` is the same again: its build writes dist/recap.html, the page
+    # that `codeburn recap` serves.
+    recapNpmDeps = fetchNpmDeps {
+      name = "codeburn-recap-npm-deps";
+      src = "${src}/recap";
+      hash = "sha256-bNzWkPIfHK5aY1i/k1OiKFKb6DkRNOOR9Bw903SI1Ac=";
     };
 
     # The build script fetches litellm pricing data from GitHub at build time.
     # Replace it with a version that reads from the pre-fetched local file.
     preBuild = ''
       npmDeps=$dashNpmDeps npmRoot=dash npmConfigHook
+      npmDeps=$recapNpmDeps npmRoot=recap npmConfigHook
       substituteInPlace package.json \
-        --replace-fail "cd dash && npm ci --no-audit --no-fund --silent && npm run build" "cd dash && npm run build"
+        --replace-fail "cd dash && npm ci --no-audit --no-fund --silent && npm run build" "cd dash && npm run build" \
+        --replace-fail "cd recap && npm ci --no-audit --no-fund --silent && npm run build" "cd recap && npm run build"
 
       cp ${litellmPricing} litellm-raw.json
       cat > scripts/bundle-litellm.mjs << 'SCRIPT'

@@ -10,11 +10,11 @@
 # Auth is interactive (`higgsfield auth login`), so no sops wrapper is needed.
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "higgsfield-cli";
-  version = "1.2.4";
+  version = "1.2.5";
 
   src = fetchurl {
     url = "https://github.com/higgsfield-ai/cli/releases/download/v${finalAttrs.version}/hf_${finalAttrs.version}_linux_amd64.tar.gz";
-    hash = "sha256-9zTWET6s8WXZgUFa0VAuNjvSGkdznHbMi1Zsp5qpXt4=";
+    hash = "sha256-28XYAUOZcgBd5KTzGtAbmZGyKqCRHIF44ovqLieiJ8Q=";
   };
 
   sourceRoot = ".";
