@@ -7,14 +7,14 @@
 }:
 python3.pkgs.buildPythonApplication {
   pname = "notebooklm-py";
-  version = "0.8.7";
+  version = "0.8.8";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "teng-lin";
     repo = "notebooklm-py";
-    rev = "v0.8.7";
-    hash = "sha256-AHePARhtxDlKWnwA0Ow9ri8vpATMMuA/Ka6H077QzPg=";
+    rev = "v0.8.8";
+    hash = "sha256-W7fzf7VFBjFc1YoFpV8I3hrW/8CMAmT+6AtzIGjNKkk=";
   };
 
   nativeBuildInputs = [makeWrapper];
